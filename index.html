@@ -138,7 +138,7 @@ dialog label{display:block;font-size:15px;color:var(--soft);margin-bottom:12px}d
   <div class="row ph"><h1 style="margin:0">Essensplan</h1><div class="sw"><button id="vw">Woche</button><button id="vm">Monat</button></div></div>
   <div class="row ph"><span id="span" aria-live="polite"></span><div class="row"><button class="rnd" style="background:var(--field)" id="prev" aria-label="Zurück">‹</button><button id="today">Heute</button><button class="rnd" style="background:var(--field)" id="next" aria-label="Weiter">›</button></div></div>
   <div class="tools">
-    <button class="go" id="sug"></button><button id="take" hidden>Alle übernehmen</button>
+    <button class="go" id="sug"></button><button id="take" hidden>Alle übernehmen</button><button id="shopb">Einkaufsliste</button>
     <label for="slot" class="slot">Vorschläge für<select id="slot"></select></label>
   </div>
   <p class="soft hint"><span id="mixi"></span> schlägt für einen Tag etwas Neues vor. Feste Einträge bleiben beim Neu-Vorschlagen stehen.</p>
@@ -234,6 +234,22 @@ body.out #tabs{display:none}
   <a href="#rezepte"><svg class="ic" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg>Rezepte</a>
   <a href="#plan"><svg class="ic" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4M8 14h3"/></svg>Essensplan</a>
 </nav>
+<dialog id="shopd" aria-labelledby="sht"><div class="row ph"><h2 id="sht" style="margin:0">Einkaufsliste</h2><button class="rnd" id="shx" aria-label="Schließen">✕</button></div>
+  <p class="soft" id="shr" style="margin:6px 0 14px"></p>
+  <div id="shbody"></div>
+  <div class="row" style="margin-top:16px"><button class="go" id="shsh">Teilen</button><button id="shcp">Kopieren</button><button id="shrs">Haken zurücksetzen</button></div>
+</dialog>
+<style>
+#shopd{width:min(620px,calc(100% - 24px));max-height:88vh;overflow:auto}
+#shopd h3{font-size:17px;margin:18px 0 8px;color:var(--cream)}
+.shl{list-style:none;margin:0;padding:2px 14px;background:var(--bg);border-radius:18px}
+.shl li+li{border-top:1px solid #26385f}.shl label{display:flex;gap:12px;padding:10px 0;cursor:pointer;margin:0;color:#fff;font-size:17px}
+.shl input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--red);flex:none}.shl input:checked~span{opacity:.45;text-decoration:line-through}
+.shl b{color:var(--cream)}.shl small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.shd{list-style:none;margin:0;padding:0}.shd li{display:flex;gap:10px;padding:6px 0;font-size:16px}.shd li span:first-child{color:var(--soft);min-width:92px}
+#shopd .shd button{display:block;background:none;padding:0;border-radius:0;color:#fff;text-align:left;font-size:16px;font-weight:500;min-height:0;text-decoration:underline;text-decoration-color:#7f93c2;flex:1}
+#shopd details{margin-top:14px}#shopd summary{cursor:pointer;color:var(--soft)}
+</style>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Essen einplanen</h2>
   <label for="pr">Gericht<select id="pr"></select></label>
   <label for="pt" id="ptl">Was gibt es?<input type="text" id="pt" placeholder="z. B. Reste, Pizza bestellen"></label>
@@ -577,6 +593,59 @@ $('ps').onclick=()=>{const rc=recs.find(x=>x.id===$('pr').value),titel=rc?rc.tit
  const p={id:edit?.id||crypto.randomUUID(),tag,mahl:$('pm').value,titel,rid:rc?.id||'',vorschlag:false};$('dlg').close();at=day(tag);psave(p);toast(`Eingeplant für ${fmt(at,{weekday:'long',day:'numeric',month:'long'})}`)};
 
 // ===== Laden und Live-Abgleich =====
+
+// ===== Einkaufsliste für den Plan =====
+const GRP=[['Gewürze',/gewürz(?!gurke)|edelsüß|rosenscharf|chili|pulver|oregano|zimt|muskat|kreuzkümmel|chiliflocken|curry|kurkuma|thymian|rosmarin|lorbeer|majoran|vanille|kräuter der provence|italienische kräuter|edeldust|magicdust/],
+ ['Nudeln, Reis & Vorrat',/nudel|pasta|spaghetti|penne|fusilli|tagliatelle|\breis|mehl|zucker|brühe|fond|dose|tomatenmark|passiert|gestückelt|linsen|bohnen|kichererbsen|\bmais\b|olive(?!n?öl)|haferflocken|backpulver|hefe|honig|sirup|schokolade|kakao|nüsse|nuss|mandel|kritharaki|orzo|couscous|bulgur|semmelbrösel|paniermehl|essig|senf|ketchup|soße|sauce|brot|toast|wrap|tortilla|keks|biscoff|lotus|marmelade|konfitüre|ajvar|pesto|\bwein|bier|metaxa|kondensmilch|röstzwiebel|lasagneplatte|cornichon|gewürzgurke|dattel|rosine|kokosmilch/],
+ ['Obst & Gemüse',/zwiebel|knoblauch|tomate(?!n?mark)|kirschtomate|paprika(?!pulver)|karotte|möhre|kartoffel|zucchini|gurke|salat|spinat|brokkoli|blumenkohl|pilz|champignon|lauch|porree|avocado|zitrone|limette|apfel|äpfel|banane|beere|erdbeer|himbeer|mango|orange|petersilie|schnittlauch|dill|basilikum|koriander|minze|ingwer|sellerie|kürbis|aubergine|rucola|kohl|ananas|birne|traube|frische kräuter|lauchzwiebel|frühlingszwiebel|radieschen|feldsalat|eisberg/],
+ ['Fleisch & Fisch',/hähnchen|huhn|hühnchen|hühner|pute|rind|schwein|hack|speck|bacon|schinken|wurst|würstchen|salami|gyros(?!gewürz)|lachs|garnele|fisch|filet|nacken|gulasch|chorizo|kebab|döner|bäckchen/],
+ ['Kühlregal',/milch(?!pulver)|sahne|butter|käse|quark|joghurt|skyr|mozzarella|feta|parmesan|gouda|schmand|crème|creme fra|\bei(er)?\b|mascarpone|ricotta|blätterteig|pizzateig|tortellini|gnocchi|maultasche|schupfnudel|hefeteig|burrata|cheddar|emmentaler|bergkäse|halloumi|tzatziki/]];
+const SHOW=['Obst & Gemüse','Fleisch & Fisch','Kühlregal','Nudeln, Reis & Vorrat','Gewürze'];
+const BASIC=/^(salz|pfeffer|wasser|eiswürfel|öl|olivenöl|rapsöl|sonnenblumenöl|neutrales öl|pflanzenöl)\b/;
+const UNIT={g:['g',1],gr:['g',1],gramm:['g',1],kg:['g',1000],ml:['ml',1],l:['ml',1000],liter:['ml',1000],cl:['ml',10],el:['EL',1],eßl:['EL',1],essl:['EL',1],esslöffel:['EL',1],tl:['TL',1],teelöffel:['TL',1],stk:['',1],stück:['',1],
+ dose:['Dose',1],dosen:['Dose',1],packung:['Packung',1],packungen:['Packung',1],pck:['Packung',1],pkg:['Packung',1],päckchen:['Päckchen',1],becher:['Becher',1],bund:['Bund',1],zehe:['Zehe',1],zehen:['Zehe',1],prise:['Prise',1],prisen:['Prise',1],
+ scheibe:['Scheibe',1],scheiben:['Scheibe',1],handvoll:['Handvoll',1],rolle:['Rolle',1],rollen:['Rolle',1],glas:['Glas',1],tasse:['Tasse',1],tassen:['Tasse',1],stange:['Stange',1],stangen:['Stange',1],knolle:['Knolle',1],zweig:['Zweig',1],zweige:['Zweig',1],blatt:['Blatt',1],blätter:['Blatt',1]};
+const FR={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3};
+const num=x=>{x=x.replace(',','.');if(FR[x])return FR[x];const m=x.match(/^(\d+)?\s*([½¼¾⅓⅔])$/);if(m)return(+m[1]||0)+FR[m[2]];const f=x.match(/^(\d+)\/(\d+)$/);if(f)return f[1]/f[2];return parseFloat(x)};
+const NUM='(\\d+(?:[.,]\\d+)?(?:\\s*\\/\\s*\\d+)?|\\d*\\s*[½¼¾⅓⅔])';
+const amt=s=>{s=String(s||'').trim().replace(/^(ca\.?|etwa|circa)\s*/i,'');const m=s.match(new RegExp('^'+NUM+'(?:\\s*[-–]\\s*'+NUM+')?\\s*([A-Za-zÄÖÜäöüß.]*)\\s*(.*)$'));if(!m)return null;
+ const n=num((m[2]||m[1]).replace(/\s/g,''));if(!isFinite(n))return null;const u=(m[3]||'').toLowerCase().replace(/\.$/,'');
+ if(!u)return{n,u:'',rest:m[4]};const k=UNIT[u];return k?{n:n*k[1],u:k[0],rest:m[4]}:{n,u:'',rest:(m[3]+' '+m[4]).trim()}};
+const clean=n=>String(n||'').replace(/\([^)]*\)/g,'').replace(/^[\s.,:;•\-–]+/,'').replace(/^(etwas|ca\.?|evtl\.?|optional:?)\s+/i,'').split(/,| – | - (?=[a-zäöü])| oder | zum | zur | für die | für den | nach | plus | in Scheiben| in Würfel/i)[0].replace(/\s*&\s*/g,' und ').replace(/^(frische[nrs]?|große[nrs]?|kleine[nrs]?|kl\.|gr\.|mittelgroße[nrs]?|reife[nrs]?|getrocknete[nrs]?|gehackte[nrs]?|geriebene[nrs]?|ungekochte[nrs]?|gehäufte[nrs]?)\s+/i,'').replace(/\s+/g,' ').trim();
+const keyOf=n=>{let k=clean(n).toLowerCase().replace(/^(bio-?|tk-?)\s*/,'');k=k.replace(/eier$/,'ei').replace(/(?<=[el])n$/,'').replace(/(?<=n)s$/,'');return k};
+const grp=k=>BASIC.test(k)||/^salz und pfeffer/.test(k)?'Hast du meist da':(GRP.find(([,r])=>r.test(k))||['Sonstiges'])[0];
+const fmtN=n=>(Math.round(n*100)/100).toLocaleString('de-DE');
+const show1=(u,n)=>u==='g'&&n>=1000?fmtN(n/1000)+' kg':u==='ml'&&n>=1000?fmtN(n/1000)+' l':fmtN(n)+(u?' '+u:'');
+let shopKeep={};try{shopKeep=JSON.parse(localStorage.shop||'{}')}catch{}
+const shopRange=()=>{const ds=days(),t=today();const fut=ds.filter(d=>d>=t);return fut.length?fut:ds};
+const shopData=()=>{const ds=new Set(shopRange()),es=plan.filter(p=>ds.has(p.tag)).sort((a,b)=>a.tag.localeCompare(b.tag)||MEAL.indexOf(a.mahl)-MEAL.indexOf(b.mahl)),items={};
+ for(const p of es){const r=recs.find(x=>x.id===p.rid);if(!r)continue;
+  for(const z of r.zutaten||[]){let menge=String(z.menge||'').trim(),name=String(z.name||'').trim();if(!name)continue;
+   if(!menge){const a0=amt(name);if(a0&&a0.rest&&a0.u!==''){menge=show1(a0.u,a0.n);name=a0.rest}else if(a0&&a0.rest){menge=fmtN(a0.n);name=a0.rest}}
+   if(/^\s*alternativ/i.test(name)||(!menge&&name.trim().split(/\s+/).length>=3&&grp(clean(name).toLowerCase())==='Sonstiges'))continue;
+   const k=keyOf(name);if(!k)continue;const a=amt(menge);
+   if(!menge&&/^\s*etwas\s/i.test(name))menge='etwas';const it=items[k]??={k,g:clean(name).toLowerCase(),name:clean(name)||name,sum:{},txt:[],von:new Set()};it.von.add(r.titel);
+   if(a)it.sum[a.u]=(it.sum[a.u]||0)+a.n;else if(menge)it.txt.push(menge)}}
+ const groups={};for(const it of Object.values(items)){const e=Object.entries(it.sum),m=e.map(([u,n])=>u||e.length<2?show1(u,n):fmtN(n)+' Stück');const t=[...new Set(it.txt)];it.menge=[...m,...t].join(' + ');(groups[grp(it.g)]??=[]).push(it)}
+ const order=[...SHOW,'Sonstiges','Hast du meist da'];
+ return{es,groups:order.filter(g=>groups[g]).map(g=>[g,groups[g].sort((a,b)=>a.name.localeCompare(b.name,'de'))])}};
+const shopTitle=()=>{const r=shopRange();return `${fmt(day(r[0]),{day:'numeric',month:'numeric'})} bis ${fmt(day(r.at(-1)),{day:'numeric',month:'numeric'})}`};
+const shopDraw=()=>{const{es,groups}=shopData(),n=groups.reduce((s,[,l])=>s+l.length,0);
+ $('shr').textContent=es.length?`${shopTitle()} · ${es.length} ${es.length===1?'Gericht':'Gerichte'} · ${n} Zutaten`:'';
+ if(!es.length){$('shbody').innerHTML='<p>Für diesen Zeitraum ist noch nichts eingeplant. Plane erst Gerichte ein oder lass dir die Woche vorschlagen.</p>';return}
+ const li=it=>`<li><label><input type="checkbox" data-k="${esc(it.k)}"${shopKeep[it.k]?' checked':''}><span>${it.menge?`<b>${esc(it.menge)}</b> `:''}${esc(it.name)}<small>für ${esc([...it.von].join(', '))}</small></span></label></li>`;
+ const main=groups.filter(([g])=>g!=='Hast du meist da'),basic=groups.find(([g])=>g==='Hast du meist da');
+ $('shbody').innerHTML='<h3 style="margin-top:0">Was es gibt</h3><ul class="shd">'+es.map(p=>`<li><span>${esc(fmt(day(p.tag),{weekday:'short',day:'numeric',month:'numeric'}))}${p.mahl!=='Abendessen'?' '+esc(p.mahl):''}</span>${p.rid&&recs.some(r=>r.id===p.rid)?`<button data-r="${esc(p.rid)}">${esc(p.titel)}</button>`:`<span>${esc(p.titel)}</span>`}</li>`).join('')+'</ul>'
+  +main.map(([g,l])=>`<h3>${esc(g)}</h3><ul class="shl">${l.map(li).join('')}</ul>`).join('')
+  +(basic?`<details><summary>Hast du meist da (${basic[1].length})</summary><ul class="shl" style="margin-top:8px">${basic[1].map(li).join('')}</ul></details>`:'')};
+const shopText=()=>{const{es,groups}=shopData();return[`Einkaufsliste ${shopTitle()}`,...groups.flatMap(([g,l])=>['',g,...l.filter(it=>!shopKeep[it.k]).map(it=>`- ${it.menge?it.menge+' ':''}${it.name}`)]),'','Was es gibt',...es.map(p=>`${fmt(day(p.tag),{weekday:'short',day:'numeric',month:'numeric'})}: ${p.titel}`)].join('\n')};
+$('shopb').onclick=()=>{shopDraw();$('shopd').showModal()};
+$('shx').onclick=()=>$('shopd').close();
+$('shbody').onchange=e=>{const k=e.target.dataset?.k;if(!k)return;if(e.target.checked)shopKeep[k]=1;else delete shopKeep[k];try{localStorage.shop=JSON.stringify(shopKeep)}catch{}};
+$('shbody').onclick=e=>{const b=e.target.closest('button[data-r]');if(!b)return;const r=recs.find(x=>x.id===b.dataset.r);if(r){$('shopd').close();show(r);go('rezept')}};
+$('shrs').onclick=()=>{shopKeep={};try{localStorage.shop='{}'}catch{}shopDraw()};
+$('shcp').onclick=async()=>{try{await navigator.clipboard.writeText(shopText());toast('Einkaufsliste kopiert')}catch{toast('Kopieren hat nicht geklappt')}};
+$('shsh').onclick=async()=>{const t=shopText();if(navigator.share){try{await navigator.share({title:'Einkaufsliste',text:t});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(t);toast('Einkaufsliste kopiert – jetzt z. B. in WhatsApp einfügen')}catch{toast('Teilen hat nicht geklappt')}};
 const editing=()=>['note','chgt','kat'].includes(document.activeElement?.id);
 const loadAll=async()=>{let all=[],from=0;
  for(;;){const{data,error}=await sb.from('daten').select('id,art,data').range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}
