@@ -90,6 +90,12 @@ textarea,select,input[type=text],input[type=email],input[type=password],input[ty
 .card small{display:block;padding:5px 13px 14px;color:var(--soft);font-size:14px;font-weight:400}
 .rnd{width:46px;min-height:46px;padding:0;border-radius:50%;background:#0a1429cc;color:#fff}
 .rnd.on{color:var(--red)}.rnd.on .ic{fill:currentColor}.card .f{position:absolute;top:8px;right:8px;width:44px;min-height:44px}
+.rtab{display:grid;grid-template-columns:1fr 1fr;background:var(--field);border-radius:26px;padding:4px;margin-bottom:14px}.rtab button{background:none;border-radius:22px;color:var(--soft);min-height:46px}.rtab .on{background:var(--red);color:#1c0500}
+#books{list-style:none;margin:16px 0 0;padding:0}#books button{width:100%;background:none;border-radius:20px;justify-content:flex-start;gap:16px;padding:8px 0;text-align:left;font-size:19px;font-weight:600}
+#books figure{margin:0;width:84px;height:84px;border-radius:20px;overflow:hidden;flex:none}#books small{display:block;color:var(--soft);font-size:15px;font-weight:400;margin-top:4px}#books span{overflow-wrap:anywhere}
+#books.kach{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,190px),1fr));gap:16px 14px}#books.kach button{flex-direction:column;align-items:stretch;gap:9px;padding:0;font-size:17px}#books.kach figure{width:100%;height:auto;aspect-ratio:1.15}
+#bhead{display:flex;align-items:center;gap:14px;margin-top:16px}#bhead h2{margin:0}#bhead .rnd{background:var(--field);flex:none}#gr{width:52px;padding:0}
+#sod label{display:flex;align-items:center;gap:14px;color:#fff;font-size:18px;min-height:56px;margin:0;border-top:1px solid #2c4069;cursor:pointer}#sod input{width:24px;height:24px;accent-color:var(--red)}
 .lt{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.lt select{flex:1 1 150px;width:auto}.lt [aria-expanded=true]{background:var(--cream);color:#231704}
 #dap{background:var(--field);border-radius:20px;padding:14px 16px;margin-top:12px}#dap label{font-size:15px;color:var(--soft)}#dap p{font-size:14px;margin:8px 0 0}
 .card small .st,.st{color:var(--cream);letter-spacing:1px}
@@ -100,10 +106,13 @@ textarea,select,input[type=text],input[type=email],input[type=password],input[ty
 </style>
 <section class="view" id="v-rezepte"><div class="in page">
   <h1>Deine Rezepte</h1>
+  <div class="rtab" id="rtab" role="group" aria-label="Ansicht" hidden><button data-m="b">Kochbücher</button><button data-m="r">Alle Rezepte</button></div>
   <label class="sr" for="q">Rezepte durchsuchen</label>
   <input type="search" id="q" placeholder="Nach Gericht, Zutat oder Kochbuch suchen" hidden>
-  <div class="lt" id="lt" hidden><label class="sr" for="bk">Kochbuch</label><select id="bk"></select><label class="sr" for="so">Sortierung</label><select id="so"><option value="neu">Neueste zuerst</option><option value="stern">Beste Bewertung</option><option value="zeit">Schnellste zuerst</option><option value="az">A bis Z</option></select><button id="dab" aria-expanded="false">Was ist da?</button></div>
+  <div class="lt" id="lt" hidden><button id="sob"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg><span id="sol"></span></button><button id="gr" aria-label="Kochbücher als Liste oder Kacheln"></button><button id="dab" aria-expanded="false">Was ist da?</button></div>
   <div id="dap" hidden><label for="da">Was hast du im Haus? Mit Komma trennen.<input type="text" id="da" placeholder="z. B. Hähnchen, Brokkoli, Sahne" autocomplete="off"></label><p class="soft" id="dah"></p></div>
+  <div id="bhead" hidden><button class="rnd" id="bback" aria-label="Zurück zu den Kochbüchern"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="bname"></h2></div>
+  <ul id="books"></ul>
   <div class="row" id="filt"></div>
   <p class="soft" id="empty">Sammlung wird geladen …</p>
   <div class="cards" id="list"></div>
@@ -292,6 +301,7 @@ body.out #tabs{display:none}
   <div id="ckbody"><div id="cks"></div><div id="ckt"></div><details id="ckd"><summary>Zutaten</summary><p class="soft" id="ckh" style="font-size:15px" hidden></p><ul id="cki"></ul></details></div>
   <footer><button id="ckp">Zurück</button><button class="go" id="ckx">Weiter</button></footer></dialog>
 <div id="tms" hidden></div>
+<dialog id="sod" aria-labelledby="soh"><h2 id="soh">Sortieren nach</h2><div id="sor"></div><div class="row" style="margin-top:12px"><button id="soc">Schließen</button></div></dialog>
 <dialog id="rated" aria-labelledby="rth"><h2 id="rth">Wie war’s?</h2><p id="rtt" class="soft"></p><div class="stars big5" id="rts"></div>
   <div class="row" style="margin-top:18px"><button class="go" id="rtok">Fertig</button><button id="rtno">Nicht gekocht</button></div></dialog>
 <dialog id="notd" aria-labelledby="noth"><h2 id="noth">Mag ich nicht</h2>
@@ -386,7 +396,8 @@ const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
 let from='rezepte';
 const route=()=>{let v=location.hash.slice(1);if(!['neu','rezepte','plan','einkauf','rezept'].includes(v))v='neu';if(v==='rezept'&&!shown)v='rezepte';if(document.body.classList.contains('out'))v='login';
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));if(v!=='rezept')from=v;
- document.querySelectorAll('#tabs a').forEach(a=>{if(a.hash==='#'+from)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});scrollTo(0,0)};
+ document.querySelectorAll('#tabs a').forEach(a=>{if(a.hash==='#'+from)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});scrollTo(0,v==='rezepte'&&letzte==='rezept'?ry:0);letzte=v};
+let letzte='',ry=0;addEventListener('scroll',()=>{if(letzte==='rezepte'&&location.hash==='#rezepte')ry=scrollY},{passive:true});history.scrollRestoration='manual';
 let shown=false;addEventListener('hashchange',route);$('back').onclick=()=>go(from);$('msg').onclick=()=>say();
 $('kat').innerHTML=KAT.map(k=>`<option>${esc(k)}</option>`).join('');
 let filt='Alle';
@@ -519,19 +530,26 @@ const SYN=[[/^(hähnchen|hühnchen|huhn|hühner|poulet)/,'hähnchen|hühnchen|hu
 const termRe=t=>{t=t.toLowerCase().replace(/[^a-zäöüß0-9 -]/g,'').trim();if(t.length<2)return null;for(const[a,b]of SYN)if(a.test(t))return new RegExp(b);
  if(/^(ei|eier)$/.test(t))return new RegExp(LB+'(ei|eier|eigelb|eiweiß)'+LA);const q=t.replace(/[-]/g,'\\-');if(t.length<4||t==='reis')return new RegExp(LB+q+'|'+q+LA);return new RegExp(t.length>5?q.replace(/(en|n|e|s)$/,''):q.replace(/[ns]$/,''))};
 const terms=x=>String(x||'').split(/[,;\n]/).map(t=>t.trim()).filter(Boolean).map(t=>[t,termRe(t)]).filter(t=>t[1]);
-let bk='',so='neu',da='';try{so=localStorage.so||'neu'}catch{}$('so').value=so;if(!$('so').value)$('so').value=so='neu';
+const OHNE='\u0000',inB=(r,b)=>b===OHNE?!bks(r).length:bks(r).includes(b),bn=b=>b===OHNE?'Nicht kategorisiert':b;
+const SO={az:'A bis Z',neu:'Kürzlich hinzugefügt',stern:'Beste Bewertung',zeit:'Schnellste zuerst'},LSB='<path d="M4 6h3v3H4zM4 15h3v3H4zM11 7.500h9M11 16.500h9"/>',KAC='<path d="M4 4h6.500v6.500H4zM13.500 4H20v6.500h-6.500zM4 13.500h6.500V20H4zM13.500 13.500H20V20h-6.500z"/>';
+let bk='',bm='b',so='neu',sb1='az',gk=false,da='';try{so=SO[localStorage.so]?localStorage.so:'neu';sb1=localStorage.sob==='neu'?'neu':'az';gk=localStorage.gk==='1'}catch{}
+const isB=()=>bm==='b'&&!bk&&!$('q').value.trim()&&!da&&$('dap').hidden;
 const daInfo=(r,ts)=>{const zs=r.zutaten.map(z=>String(z.name||'').toLowerCase()),hit=ts.filter(([,x])=>zs.some(z=>x.test(z))),miss=zs.filter(z=>z&&!ts.some(([,x])=>x.test(z))&&!BASIC.test(clean(z).toLowerCase())&&!/^(salz|pfeffer)/.test(z));return{n:hit.length,miss}};
-const list=()=>{const q=$('q').value.trim().toLowerCase(),ks=KAT.filter(k=>recs.some(r=>kat(r)===k)),bs=allB();const orig=recs.some(r=>r.original);if(!['Favoriten','Original'].includes(filt)&&!ks.includes(filt)||filt==='Original'&&!orig)filt='Alle';if(bk&&!bs.includes(bk))bk='';
+let bl=[];
+const list=()=>{const q=$('q').value.trim().toLowerCase(),ks=KAT.filter(k=>recs.some(r=>kat(r)===k&&(!bk||inB(r,bk)))),bs=allB();const orig=recs.some(r=>r.original);if(!['Favoriten','Original'].includes(filt)&&!ks.includes(filt)||filt==='Original'&&!orig)filt='Alle';if(bk&&!recs.some(r=>inB(r,bk)))bk='';const bv=isB()&&recs.length>0;
  const ts=terms(da),inf=new Map();
- let f=recs.filter(r=>(!bk||bks(r).includes(bk))&&(filt==='Alle'||(filt==='Favoriten'?r.fav:filt==='Original'?r.original:kat(r)===filt))&&q.split(/\s+/).every(w=>(r.titel+' '+kat(r)+' '+bks(r).join(' ')+' '+(r.notiz||'')+' '+r.zutaten.map(z=>z.name).join(' ')).toLowerCase().includes(w)));
+ let f=recs.filter(r=>(!bk||inB(r,bk))&&(filt==='Alle'||(filt==='Favoriten'?r.fav:filt==='Original'?r.original:kat(r)===filt))&&q.split(/\s+/).every(w=>(r.titel+' '+kat(r)+' '+bks(r).join(' ')+' '+(r.notiz||'')+' '+r.zutaten.map(z=>z.name).join(' ')).toLowerCase().includes(w)));
  if(so==='stern')f=[...f].sort((a,b)=>(b.sterne||0)-(a.sterne||0));else if(so==='zeit')f=[...f].sort((a,b)=>(+a.zeit_gesamt_min||9999)-(+b.zeit_gesamt_min||9999));else if(so==='az')f=[...f].sort((a,b)=>a.titel.replace(/^[^\p{L}\d]+/u,'').localeCompare(b.titel.replace(/^[^\p{L}\d]+/u,''),'de'));
  if(ts.length){for(const r of f)inf.set(r,daInfo(r,ts));f=f.filter(r=>inf.get(r).n).sort((a,b)=>inf.get(b).n-inf.get(a).n||inf.get(a).miss.length-inf.get(b).miss.length)}
  $('dah').textContent=ts.length?(f.length?`${f.length} Rezepte passen. Oben stehen die mit den meisten Treffern und den wenigsten fehlenden Zutaten.`:'Dazu habe ich kein Rezept gefunden.'):'Die passenden Rezepte aus eurer Sammlung stehen dann oben.';
  $('q').hidden=$('filt').hidden=$('lt').hidden=!recs.length;$('filt').innerHTML=['Alle','Favoriten',...(orig?['Original']:[]),...ks].map(k=>`<button data-k="${esc(k)}" aria-pressed="${k===filt}"${k===filt?' class="on"':''}>${esc(k)}</button>`).join('');
- if(document.activeElement!==$('bk')){$('bk').innerHTML=`<option value="">Alle Kochbücher</option>`+bs.map(b=>`<option value="${esc(b)}">${esc(b)} (${recs.filter(r=>bks(r).includes(b)).length})</option>`).join('');$('bk').value=bk}
- $('empty').hidden=!!f.length;$('empty').textContent=!recs.length?'Noch leer. Jedes umgewandelte Rezept landet automatisch hier, und alle in der Familie sehen es.':filt==='Favoriten'&&!q?'Noch keine Favoriten. Tippe bei einem Rezept auf das Herz.':'Nichts gefunden.';
+ $('rtab').hidden=!recs.length;for(const b of $('rtab').children){const o=b.dataset.m===bm;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)}
+ $('sol').textContent=SO[bv?sb1:so];$('gr').hidden=!bv;$('gr').innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${gk?LSB:KAC}</svg>`;$('bhead').hidden=!bk;$('bname').textContent=bn(bk);$('books').hidden=!bv;$('books').className=gk?'kach':'';$('filt').hidden=!recs.length||bv;$('list').hidden=bv;$('q').placeholder=bk?`In „${bn(bk)}“ suchen`:'Nach Gericht oder Zutat suchen';
+ if(bv){const G=bs.map(b=>[b,recs.filter(r=>inB(r,b))]),neu=l=>Math.max(...l.map(r=>r.ts||0));if(sb1==='neu')G.sort((a,b)=>neu(b[1])-neu(a[1]));const o=recs.filter(r=>inB(r,OHNE));if(o.length)G.unshift([OHNE,o]);
+  $('books').innerHTML=G.map(([b,l],n)=>`<li><button data-n="${n}"><figure>${pic(l.find(r=>r.foto)||l[0])}</figure><span>${esc(bn(b))}<small>${l.length} ${l.length===1?'Rezept':'Rezepte'}</small></span></button></li>`).join('');bl=G.map(g=>g[0])}
+ $('empty').hidden=!!f.length||bv;$('empty').textContent=!recs.length?'Noch leer. Jedes umgewandelte Rezept landet automatisch hier, und alle in der Familie sehen es.':filt==='Favoriten'&&!q?'Noch keine Favoriten. Tippe bei einem Rezept auf das Herz.':'Nichts gefunden.';
  const card=r=>{const i=inf.get(r);return `<div class="card"><button class="o" data-o="${esc(r.id)}"><figure>${pic(r)}</figure><strong>${esc(r.titel)}</strong><small>${i?`${i.n} von ${ts.length} da${i.miss.length?`, ${i.miss.length} ${i.miss.length===1?'Zutat fehlt':'Zutaten fehlen'}`:', alles da'}`:(r.sterne?`<span class="st" aria-label="${r.sterne} von 5 Sternen">${'★'.repeat(r.sterne)}</span> `:'')+[r.original&&'Original',r.zeit_gesamt_min&&esc(r.zeit_gesamt_min)+' Min.',esc(kat(r))].filter(Boolean).join(', ')}</small></button><button class="rnd f${r.fav?' on':''}" data-f="${esc(r.id)}" aria-pressed="${!!r.fav}" aria-label="${esc(r.titel)} als Favorit">${HEART}</button></div>`};
- $('list').innerHTML=f.map(card).join('');inf.clear();$('lastb').hidden=!recs.length;$('last').innerHTML=recs.slice(0,8).map(card).join('')};
+ $('list').innerHTML=bv?'':f.map(card).join('');inf.clear();$('lastb').hidden=!recs.length;$('last').innerHTML=recs.slice(0,8).map(card).join('')};
 const MEAL=['Frühstück','Mittagessen','Abendessen','Snack'];
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const day=t=>{const[y,m,d]=t.split('-').map(Number);return new Date(y,m-1,d,12)};
@@ -547,9 +565,14 @@ const save=r=>{r.v=(r.v||0)+1;put(r);const row={id:r.id,art:'rezept',data:JSON.p
 const setPhoto=async(r,b)=>{const was=r.foto,id=await upload(b),now=recs.find(x=>x.id===r.id);if(!now){dropFoto(id);return}
  now.foto=id;await save(now);dropFoto(was);if(cur?.id===r.id){cur=now;$('foto').innerHTML=pic(now);$('opl').textContent='Foto ändern'}cal()};
 $('q').oninput=list;
-$('bk').onchange=()=>{bk=$('bk').value;$('bk').blur();list()};
-$('so').onchange=()=>{so=$('so').value;try{localStorage.so=so}catch{}list()};
-$('dab').onclick=()=>{const o=$('dap').hidden;$('dap').hidden=!o;$('dab').setAttribute('aria-expanded',o);if(o)$('da').focus();else{$('da').value=da='';list()}};
+$('rtab').onclick=e=>{const b=e.target.closest('button');if(!b)return;bm=b.dataset.m;bk='';filt='Alle';$('q').value='';if(!$('dap').hidden){$('da').value=da='';$('dap').hidden=true;$('dab').setAttribute('aria-expanded',false)}list()};
+$('books').onclick=e=>{const b=e.target.closest('button');if(!b)return;by=scrollY;bk=bl[+b.dataset.n];filt='Alle';list();scrollTo(0,0)};
+let by=0;$('bback').onclick=()=>{bk='';filt='Alle';$('q').value='';bm='b';list();scrollTo(0,by)};
+$('gr').onclick=()=>{gk=!gk;try{localStorage.gk=gk?'1':'0'}catch{}list()};
+$('sob').onclick=()=>{const b=isB(),v=b?sb1:so;$('sor').innerHTML=(b?['az','neu']:Object.keys(SO)).map(k=>`<label><input type="radio" name="sox" value="${k}"${k===v?' checked':''}>${SO[k]}</label>`).join('');$('sod').showModal()};
+$('sor').onchange=e=>{const v=e.target.value;try{if(isB())localStorage.sob=sb1=v;else localStorage.so=so=v}catch{if(isB())sb1=v;else so=v}list();setTimeout(()=>$('sod').close(),180)};
+$('soc').onclick=()=>$('sod').close();$('sod').onclick=e=>{if(e.target===$('sod'))$('sod').close()};
+$('dab').onclick=()=>{const o=$('dap').hidden;$('dap').hidden=!o;$('dab').setAttribute('aria-expanded',o);if(o)$('da').focus();else $('da').value=da='';list()};
 $('da').oninput=()=>{da=$('da').value;list()};
 $('filt').onclick=e=>{const b=e.target.closest('button');if(b){filt=b.dataset.k;list()}};
 const love=r=>{r.fav=!r.fav;save(r);heart()};
