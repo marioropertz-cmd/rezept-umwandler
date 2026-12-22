@@ -229,8 +229,9 @@ dialog label{display:block;font-size:15px;color:var(--soft);margin-bottom:12px}d
   <label class="slot" for="shw">Für<select id="shw"><option value="7">die nächsten 7 Tage</option><option value="w0">diese Woche</option><option value="w1">nächste Woche</option><option value="14">die nächsten 14 Tage</option><option value="p">den Zeitraum im Essensplan</option></select></label>
   <p class="soft" id="shr" style="margin:10px 0 0;font-size:15px"></p>
   <form id="newf"><label class="sr" for="newi">Eigener Eintrag</label><input type="text" id="newi" placeholder="Dazuschreiben, z. B. Milch, Klopapier" enterkeyhint="done" autocomplete="off"><button class="go">Dazu</button></form>
+  <div id="shbar"><button id="shundo" disabled>Rückgängig</button><button id="shall" aria-pressed="false" hidden></button></div>
   <div id="shbody"></div>
-  <div class="row" style="margin-top:22px"><button class="go" id="shsh">Liste teilen</button><button id="shcp">Kopieren</button><button id="shrs">Erledigtes aufräumen</button></div>
+  <div class="row" style="margin-top:22px"><button class="go" id="shsh">Liste teilen</button><button id="shcp">Kopieren</button><button id="shrs">Alle Haken entfernen</button><button id="shdel">Eigene erledigte löschen</button></div>
 </div></section>
 <section class="view" id="v-login"><div class="in page" style="max-width:480px">
   <div style="height:190px;border-radius:26px;overflow:hidden;margin-bottom:22px" id="lart"></div>
@@ -277,6 +278,8 @@ body.out #tabs{display:none}
 .shl li{display:flex;align-items:center}.shl li+li{border-top:1px solid #2c4069}.shl label{display:flex;gap:12px;padding:11px 0;cursor:pointer;flex:1;min-height:46px}
 .shl input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--red);flex:none}.shl input:checked~span{opacity:.45;text-decoration:line-through}
 .shl b{color:var(--cream)}.shl small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+#shbar{position:sticky;top:env(safe-area-inset-top);z-index:3;display:flex;flex-wrap:wrap;gap:10px;background:var(--bg);padding:12px 0;margin-top:6px}#shbar button{font-size:16px}#shall[aria-pressed=true]{background:var(--cream);color:#231704}
+.shl li{transition:opacity .25s,transform .25s}.shl li.weg{opacity:0;transform:translateX(40px)}
 .xb{width:44px;min-height:44px;padding:0;background:none;color:var(--soft);flex:none}
 .shd{list-style:none;margin:0;padding:0}.shd li{display:flex;gap:10px;padding:4px 0;align-items:center}.shd li>span:first-child{color:var(--soft);min-width:92px}
 .shd .ro{background:none;padding:4px 0;border-radius:0;font-weight:500;min-height:36px;flex:1;justify-content:flex-start;text-align:left;text-decoration:underline;text-decoration-color:#7f93c2;text-underline-offset:3px}
@@ -765,30 +768,41 @@ const shopData=()=>{const ds=new Set(shopRange()),es=plan.filter(p=>ds.has(p.tag
  const order=[...SHOW,'Sonstiges','Hast du meist da'];
  return{es,ex,eigen:kauf.filter(k=>k.typ==='eigen').sort((a,b)=>(a.ts||0)-(b.ts||0)),groups:order.filter(g=>groups[g]).map(g=>[g,groups[g].sort((a,b)=>a.name.localeCompare(b.name,'de'))])}};
 const shopTitle=()=>{const r=shopRange(),o={day:'numeric',month:'numeric'},a=fmt(day(r[0]),o),b=fmt(day(r.at(-1)),o);return a===b?a:`${a} bis ${b}`};
-let basicOpen=false;
-const shopDraw=()=>{const{es,ex,eigen,groups}=shopData(),n=groups.reduce((s,[,l])=>s+l.length,0),off=groups.filter(([g])=>g!=='Hast du meist da').reduce((s,[,l])=>s+l.filter(i=>!i.ok).length,0)+eigen.filter(k=>!k.ok).length;$('shw').value=shw;
+let basicOpen=false,alles=false,schritte=[],dz=null;
+const spaeter=()=>{clearTimeout(dz);dz=setTimeout(()=>{dz=null;shopDraw()},380)};
+const merke=(name,fn)=>{schritte.push([name,fn]);if(schritte.length>60)schritte.shift()};
+const bar=n=>{const l=schritte.at(-1);$('shundo').disabled=!l;$('shundo').textContent=l?`Rückgängig: ${l[0].length>22?l[0].slice(0,21)+'…':l[0]}`:'Rückgängig';$('shall').hidden=!n&&!alles;$('shall').setAttribute('aria-pressed',alles);$('shall').textContent=alles?'Erledigte ausblenden':`Erledigte anzeigen (${n})`;$('shrs').hidden=!alles||!n;$('shdel').hidden=!alles||!kauf.some(k=>k.typ==='eigen'&&k.ok)};
+const shopDraw=()=>{if(dz)return;const D=shopData(),{es,ex}=D;let{eigen,groups}=D;const n=groups.reduce((s,[,l])=>s+l.length,0),off=groups.filter(([g])=>g!=='Hast du meist da').reduce((s,[,l])=>s+l.filter(i=>!i.ok).length,0)+eigen.filter(k=>!k.ok).length;$('shw').value=shw;
  $('shr').textContent=`${shopTitle()}: ${es.length} ${es.length===1?'Gericht':'Gerichte'} im Plan${n+eigen.length?`, noch ${off} zu kaufen`:''}`;
+ const fertig=groups.reduce((s,[,l])=>s+l.filter(i=>i.ok).length,0)+eigen.filter(k=>k.ok).length,war=n+eigen.length;bar(fertig);
+ if(!alles){eigen=eigen.filter(k=>!k.ok);groups=groups.map(([g,l])=>[g,l.filter(i=>!i.ok)]).filter(g=>g[1].length)}
  const li=it=>`<li><label><input type="checkbox" data-k="${esc(it.k)}"${it.ok?' checked':''}><span>${it.menge?`<b>${esc(it.menge)}</b> `:''}${esc(it.name)}<small>für ${esc([...it.von].join(', '))}</small></span></label></li>`;
  const main=groups.filter(([g])=>g!=='Hast du meist da'),basic=groups.find(([g])=>g==='Hast du meist da');
  const dish=(p,l,x)=>`<li><span>${l}</span>${recs.some(r=>r.id===p.rid)?`<button class="ro" data-r="${esc(p.rid)}" data-p="${p.pers||''}">${esc(p.titel)}${p.pers?`, ${p.pers} Port.`:''}</button>`:`<span>${esc(p.titel)}</span>`}${x?`<button class="xb" data-x="${esc(p.id)}" aria-label="${esc(p.titel)} von der Liste nehmen">✕</button>`:''}</li>`;
- $('shbody').innerHTML=(eigen.length?`<h3>Dazugeschrieben</h3><ul class="shl">${eigen.map(k=>`<li><label><input type="checkbox" data-e="${esc(k.id)}"${k.ok?' checked':''}><span>${esc(k.name)}</span></label><button class="xb" data-x="${esc(k.id)}" aria-label="${esc(k.name)} löschen">✕</button></li>`).join('')}</ul>`:'')
+ $('shbody').innerHTML=(war&&!off&&!alles?'<p style="font-size:20px;font-weight:700;margin:20px 0 4px">Alles eingekauft.</p>':'')+(eigen.length?`<h3>Dazugeschrieben</h3><ul class="shl">${eigen.map(k=>`<li><label><input type="checkbox" data-e="${esc(k.id)}"${k.ok?' checked':''}><span>${esc(k.name)}</span></label><button class="xb" data-x="${esc(k.id)}" aria-label="${esc(k.name)} löschen">✕</button></li>`).join('')}</ul>`:'')
   +main.map(([g,l])=>`<h3>${esc(g)}</h3><ul class="shl">${l.map(li).join('')}</ul>`).join('')
   +(basic?`<details id="bas"${basicOpen?' open':''}><summary>Hast du meist da (${basic[1].length})</summary><ul class="shl">${basic[1].map(li).join('')}</ul></details>`:'')
   +(es.length||ex.length?`<h3>Was es gibt</h3><ul class="shd">${es.map(p=>dish(p,esc(fmt(day(p.tag),{weekday:'short',day:'numeric',month:'numeric'})))).join('')}${ex.map(p=>dish(p,'Extra',true)).join('')}</ul>`
-   :'<p class="soft" style="margin-top:20px">Für diesen Zeitraum ist noch nichts eingeplant. Sobald Gerichte im Essensplan stehen, erscheinen ihre Zutaten hier.</p>');
- $('shrs').hidden=!kauf.some(k=>k.typ==='haken'||k.ok)};
+   :'<p class="soft" style="margin-top:20px">Für diesen Zeitraum ist noch nichts eingeplant. Sobald Gerichte im Essensplan stehen, erscheinen ihre Zutaten hier.</p>');};
 const shopText=()=>{const{es,ex,eigen,groups}=shopData(),o=eigen.filter(k=>!k.ok);return[`Einkaufsliste ${shopTitle()}`,...(o.length?['','Dazu',...o.map(k=>'- '+k.name)]:[]),...groups.filter(([g])=>g!=='Hast du meist da').flatMap(([g,l])=>{const x=l.filter(i=>!i.ok);return x.length?['',g,...x.map(it=>`- ${it.menge?it.menge+' ':''}${it.name}`)]:[]}),...(es.length||ex.length?['','Was es gibt',...es.map(p=>`${fmt(day(p.tag),{weekday:'short',day:'numeric',month:'numeric'})}: ${p.titel}`),...ex.map(p=>'Extra: '+p.titel)]:[])].join('\n')};
 $('shw').onchange=()=>{shw=$('shw').value;try{localStorage.shw=shw}catch{}shopDraw()};
 $('shopb').onclick=()=>{shw=view==='w'&&iso(monday(at))===iso(monday(new Date()))?'w0':view==='w'&&iso(monday(at))===iso(add(monday(new Date()),7))?'w1':'p';shopDraw();go('einkauf')};
 $('newf').onsubmit=e=>{e.preventDefault();const ns=$('newi').value.split(',').map(x=>x.trim().slice(0,80)).filter(Boolean);$('newi').value='';ns.forEach((name,i)=>kput({id:'e-'+crypto.randomUUID(),typ:'eigen',name,ok:false,ts:Date.now()+i}))};
 $('shbody').addEventListener('toggle',e=>{if(e.target.id==='bas')basicOpen=e.target.open},true);
-$('shbody').onchange=e=>{const d=e.target.dataset,on=e.target.checked;
- if(d.e){const k=kauf.find(x=>x.id===d.e);if(k)kput({...k,ok:on});return}
- if(!d.k)return;const it=shopData().groups.flatMap(g=>g[1]).find(x=>x.k===d.k);if(!it)return;const id=hakId(d.k),alt=kauf.find(x=>x.id===id),lebt=new Set([...plan,...kauf].map(x=>x.id)),rest=(alt?.src||[]).filter(x=>!it.src.has(x)&&lebt.has(x.split(':')[0])),neu=on?[...rest,...it.src]:rest;
- if(neu.length)kput({id,typ:'haken',src:neu,ts:Date.now()});else if(alt)kdel([id])};
-$('shbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){const k=kauf.find(x=>x.id===b.dataset.x);kdel([b.dataset.x]);if(k)toast('Von der Liste genommen',()=>kput(k));return}
+const still=(k,del)=>{kauf=kauf.filter(x=>x.id!==k.id);if(!del)kauf.push(k);queue(()=>del?rm(k.id):up([{id:k.id,art:'einkauf',data:{...k}}]))};
+$('shbody').onchange=e=>{const d=e.target.dataset,on=e.target.checked,li=e.target.closest('li');let name;
+ if(d.e){const k=kauf.find(x=>x.id===d.e);if(!k)return;name=k.name;still({...k,ok:on});merke(name,()=>{const j=kauf.find(x=>x.id===k.id);still({...(j||k),ok:!on})})}
+ else if(d.k){const it=shopData().groups.flatMap(g=>g[1]).find(x=>x.k===d.k);if(!it)return;const id=hakId(d.k),alt=kauf.find(x=>x.id===id),lebt=new Set([...plan,...kauf].map(x=>x.id)),rest=(alt?.src||[]).filter(x=>!it.src.has(x)&&lebt.has(x.split(':')[0])),neu=on?[...rest,...it.src]:rest;name=it.name;
+  if(neu.length)still({id,typ:'haken',src:neu,ts:Date.now()});else if(alt)still(alt,true);merke(name,()=>alt?still(alt):still({id},true))}
+ else return;
+ if(on&&!alles)li?.classList.add('weg');spaeter()};
+const jetzt=()=>{clearTimeout(dz);dz=null;shopDraw()};
+$('shundo').onclick=()=>{const l=schritte.pop();if(l){l[1]();jetzt()}};
+$('shall').onclick=()=>{alles=!alles;jetzt()};
+$('shdel').onclick=()=>{const weg=kauf.filter(k=>k.typ==='eigen'&&k.ok);kdel(weg.map(k=>k.id));merke('Löschen',()=>weg.forEach(k=>still(k)));jetzt()};
+$('shbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){const k=kauf.find(x=>x.id===b.dataset.x);kdel([b.dataset.x]);if(k){merke(k.name||k.titel,()=>still(k));jetzt()}return}
  const r=recs.find(x=>x.id===b.dataset.r);if(r){show(r,false,+b.dataset.p||0);go('rezept')}};
-$('shrs').onclick=()=>{const weg=kauf.filter(k=>k.typ==='haken'||k.ok);if(!weg.length)return;kdel(weg.map(k=>k.id));toast('Haken entfernt, Erledigtes gelöscht',()=>{kauf=[...kauf,...weg];shopDraw();queue(()=>up(weg.map(k=>({id:k.id,art:'einkauf',data:k}))))})};
+$('shrs').onclick=()=>{const h=kauf.filter(k=>k.typ==='haken'),o=kauf.filter(k=>k.typ==='eigen'&&k.ok);h.forEach(k=>still(k,true));o.forEach(k=>still({...k,ok:false}));merke('Haken entfernen',()=>[...h,...o].forEach(k=>still(k)));jetzt()};
 $('shcp').onclick=async()=>{try{await navigator.clipboard.writeText(shopText());toast('Einkaufsliste kopiert')}catch{toast('Kopieren hat nicht geklappt')}};
 $('shsh').onclick=()=>shareText('Einkaufsliste',shopText(),'Einkaufsliste kopiert, jetzt z. B. in WhatsApp einfügen');
 $('tolist').onclick=()=>{const r=cur;if(!r)return;const k={id:'r-'+r.id,typ:'rezept',rid:r.id,titel:r.titel,ts:Date.now()};if(pers&&pers!==baseP(r))k.pers=pers;kput(k);toast('Zutaten stehen auf der Einkaufsliste',()=>kdel([k.id]))};
@@ -883,7 +897,7 @@ $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
  finally{$('busy').hidden=true;$('stop').hidden=false}};
 
 // ===== Neue Fassung selbst laden =====
-const VER='202612221418';let vt=0;
+const VER='202612221423';let vt=0;
 const neuDa=async()=>{if(Date.now()-vt<3e5||!/^https/.test(location.protocol)&&!window.verTest)return;vt=Date.now();
  try{const v=((await(await fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'})).text()).match(/const VER='(\d+)'/)||[])[1];
   if(!v||v<=VER||sessionStorage.ver===v)return;if(document.querySelector('dialog[open]')||!$('busy').hidden||pics.length||$('src').value||$('newi').value||$('lpw').value||timers.length||editing()){vt=0;return}
