@@ -266,6 +266,13 @@ body.out #tabs{display:none}
 #stat button{background:#231704;flex:none}
 </style>
 <div id="stat"><p id="msg" role="alert" hidden></p><div id="busy" hidden><span id="prog" role="status"></span><button id="stop">Abbrechen</button></div><div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div></div>
+<style>
+#ver{position:absolute;top:calc(env(safe-area-inset-top) + 6px);left:max(4vw,16px);z-index:4;min-height:30px;padding:4px 11px;border-radius:15px;font-size:13px;font-weight:600;background:#0a1429d9;color:var(--cream);border:1px solid var(--line)}
+#ver.neu{background:var(--red);color:#1c0500;border-color:var(--red)}body:has(#v-rezept.on) #ver{display:none}
+#v-rezepte .page,#v-plan .page,#v-einkauf .page,#v-login .page{padding-top:50px}
+@media(min-width:1112px){#ver{left:calc((100vw - 1080px)/2 + 16px)}}
+</style>
+<button id="ver" title="Nach neuer Version suchen">Version 10 <span style="opacity:.75;font-weight:400">22.12., 15:33</span></button>
 <nav id="tabs" aria-label="Menü">
   <a href="#neu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h13l-3.500-3.500M20 15H7l3.500 3.500"/></svg>Umwandeln</a>
   <a href="#rezepte"><svg class="ic" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg>Rezepte</a>
@@ -897,11 +904,14 @@ $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
  finally{$('busy').hidden=true;$('stop').hidden=false}};
 
 // ===== Neue Fassung selbst laden =====
-const VER='202612221423';let vt=0;
-const neuDa=async()=>{if(Date.now()-vt<3e5||!/^https/.test(location.protocol)&&!window.verTest)return;vt=Date.now();
+const VER='202612221433';let vt=0;
+const neuDa=async hand=>{hand=hand===true;if(!hand&&(Date.now()-vt<6e4||!/^https/.test(location.protocol)&&!window.verTest))return;vt=Date.now();
  try{const v=((await(await fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'})).text()).match(/const VER='(\d+)'/)||[])[1];
-  if(!v||v<=VER||sessionStorage.ver===v)return;if(document.querySelector('dialog[open]')||!$('busy').hidden||pics.length||$('src').value||$('newi').value||$('lpw').value||timers.length||editing()){vt=0;return}
-  sessionStorage.ver=v;location.replace(location.pathname+'?v='+v+location.hash)}catch{}};
+  if(!v||v<=VER){if(hand)toast('Du hast die neueste Version.');return}
+  $('ver').className='neu';$('ver').textContent='Neue Version, hier tippen';
+  if(!hand&&(sessionStorage.ver===v||document.querySelector('dialog[open]')||!$('busy').hidden||pics.length||$('src').value||$('newi').value||$('lpw').value||timers.length||editing()))return;
+  sessionStorage.ver=v;location.replace(location.pathname+'?v='+v+(hand?'&n='+Date.now():'')+location.hash)}catch{if(hand)toast('Keine Verbindung. Versuch es gleich noch einmal.')}};
+$('ver').onclick=()=>neuDa(true);
 addEventListener('pageshow',neuDa);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')neuDa()});
 
 // ===== Start =====
