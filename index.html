@@ -296,7 +296,7 @@ body.out #tabs{display:none}
 #v-rezepte .page,#v-plan .page,#v-einkauf .page,#v-login .page{padding-top:50px}
 @media(min-width:1112px){#ver{left:calc((100vw - 1080px)/2 + 16px)}}
 </style>
-<button id="ver" title="Nach neuer Version suchen">Version 14 <span style="opacity:.75;font-weight:400">23.12., 20:27</span></button>
+<button id="ver" title="Nach neuer Version suchen">Version 15 <span style="opacity:.75;font-weight:400">23.12., 20:30</span></button>
 <nav id="tabs" aria-label="Menü">
   <a href="#neu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h13l-3.500-3.500M20 15H7l3.500 3.500"/></svg>Umwandeln</a>
   <a href="#rezepte"><svg class="ic" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg>Rezepte</a>
@@ -322,6 +322,7 @@ body.out #tabs{display:none}
 .hak{flex:1;background:none;justify-content:flex-start;text-align:left;gap:13px;padding:10px 4px 10px 14px;min-height:56px;border-radius:0;font-weight:500}.hak .kr{width:27px;height:27px;border-radius:50%;border:2px solid #7f9a8c;flex:none;display:grid;place-items:center;color:#fff;font-size:16px;line-height:1}.hak small{display:block;color:var(--soft);font-size:14px;font-weight:400;margin-top:2px}.hak span{overflow-wrap:anywhere}
 .fertig .kr{background:var(--acc);border-color:var(--acc)}.fertig .kr::before{content:"✓"}.fertig .hak span{opacity:.55;text-decoration:line-through}
 .xb{width:46px;min-height:46px;padding:0;background:none;color:var(--soft);flex:none}.xb .ic{width:20px;height:20px}
+.thh{font-size:17px;font-weight:600;margin:24px 0 10px}.thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-bottom:14px}.thg button{position:relative;flex-direction:column;gap:6px;min-height:108px;padding:14px 7px 11px;border-radius:20px;background:#dff1e6;color:#17352a;font-size:15px;font-weight:600;line-height:1.2;justify-content:flex-start;text-align:center}.thg i{font-style:normal;font-size:36px;line-height:1.1}.thg span{hyphens:auto;overflow-wrap:anywhere;max-width:100%}.thg b{position:absolute;right:7px;top:7px;min-width:23px;height:23px;line-height:23px;border-radius:12px;background:#1b6046;color:#fff;font-size:13px;padding:0 6px}
 .kac{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;background:none;box-shadow:none;overflow:visible;margin:8px 0 14px}
 .kac li{position:relative;background:#fff;border-radius:20px;box-shadow:0 0 0 1px var(--line),0 3px 12px #17352a0f;align-items:stretch}.kac li.weg{transform:scale(.6)}
 .kac .hak{flex-direction:column;justify-content:flex-start;text-align:center;gap:5px;padding:16px 8px 12px;min-height:128px;border-radius:20px;font-size:16px;font-weight:600;line-height:1.2}.kac .em{font-size:42px;line-height:1.1;font-style:normal;text-decoration:none!important}.kac .kr{display:none}.kac .hak span{hyphens:auto}.kac .xb{position:absolute;right:0;top:0;width:44px;min-height:44px;align-items:flex-start;justify-content:flex-end;padding:8px}.kac .xb .ic{width:17px;height:17px;opacity:.75}
@@ -967,6 +968,9 @@ const einst=()=>kauf.find(k=>k.id==='k-einst')||{id:'k-einst',typ:'einst'};
 const setShw=v=>{const d=v==='p'?days():[];return kput({...einst(),shw:v,tage:d.length?[d[0],d.at(-1)]:[]})};
 const stamm=ls=>{const s=kauf.find(k=>k.id==='k-einst')?.stamm;return ls.find(l=>l.id===s)||ls.find(l=>l.id==='l-lidl')||ls[0]};
 const ortId=k=>'o-'+hakId(k).slice(2);
+// Bild für jede Kategorie (Themenkachel)
+const THEMA=[[/obst|gemüse/,'🥦'],[/frischback|bäcker/,'🥐'],[/^backwaren|backzutat|mehl/,'🧁'],[/\bbrot|^brot/,'🍞'],[/müsli|frühstück/,'🥣'],[/keks/,'🍪'],[/nachtisch|dessert|pudding/,'🍮'],[/süß/,'🍫'],[/knabber|snack|chips/,'🥨'],[/tierbedarf|tierfutter/,'🐾'],[/fleisch/,'🥩'],[/fisch/,'🐟'],[/wurst/,'🌭'],[/käse/,'🧀'],[/milch|kühl/,'🥛'],[/joghurt/,'🥄'],[/konserv|soße|vorrat/,'🥫'],[/nudel|reis/,'🍝'],[/gewürz/,'🧂'],[/kaffee|\btee\b/,'☕'],[/getränk/,'🥤'],[/\btk\b|tiefkühl/,'🧊'],[/festessen/,'🍽️'],[/bio|lebensmittel/,'🧺'],[/geschenkpapier/,'🎀'],[/geschenk/,'🎁'],[/baum und|^baum$/,'🎄'],[/kerze/,'🕯️'],[/deko/,'✨'],[/make/,'💄'],[/gesicht/,'🧴'],[/haarpf|^haar/,'💇'],[/dusche|körper/,'🚿'],[/deo|rasur/,'🪒'],[/zahn/,'🪥'],[/hygiene|papierwaren/,'🧻'],[/gesundheit|apothek/,'💊'],[/baby|kind/,'🍼'],[/waschm|wäsche/,'🧺'],[/reinig|putz/,'🧽'],[/foto/,'📷'],[/kasse/,'🛍️'],[/drogerie/,'🧼'],[/haushalt/,'🧹'],[/aktion|angebot/,'🏷️'],[/saison/,'🍂'],[/garten/,'🌻'],[/pflanz/,'🪴'],[/heimwerk|werkzeug/,'🔨'],[/auto|fahrrad/,'🚲'],[/bastel/,'✂️'],[/schreib/,'✏️'],[/spielz/,'🧸'],[/elektronik/,'🎧'],[/schraub|kleinteil/,'🔩'],[/holz/,'🪵'],[/farb|lack/,'🎨'],[/elektro|licht/,'💡'],[/sanitär/,'🚰'],[/boden|wand/,'🧱'],[/kleid|mode/,'👕']];
+const thema=n=>{const x=n.toLowerCase();return(THEMA.find(([r])=>r.test(x))||[,regel(x)?.[2]||'🛒'])[1]};
 let lid='',reiter='liste',kacheln=false,basicOpen=false,alles=false,schritte=[],dz=null;try{lid=localStorage.laden||'';kacheln=localStorage.kacheln==='1'}catch{}
 const aktL=ls=>ls.find(l=>l.id===lid)||stamm(ls);
 // Alles, was auf irgendeiner Liste steht: eigene Artikel und Zutaten aus Rezepten
@@ -996,7 +1000,8 @@ const shopDraw=()=>{shw=einst().shw||'0';if(dz)return;const ls=laeden();if(!ls.l
  $('wied').hidden=!wieder.length;$('wiedl').innerHTML=wieder.map(p=>`<span><button data-w="${esc(p.k.id)}">+ ${esc(p.name)}</button><button class="xb" data-x="${esc(p.k.id)}" aria-label="${esc(p.name)} vergessen">✕</button></span>`).join('');
  const zeig=[...auf,...(alles?fertig:[])],basis=alle.filter(p=>p.basic&&(!p.ok||alles));
  const block=(k,x)=>x.length||(!kacheln&&k.id)?`<div class="kh${x.length?' voll':''}"><h3>${esc(k.name)}</h3><button data-a="${esc(k.id)}" aria-label="Artikel zu ${esc(k.name)} hinzufügen">+</button></div>${x.length?ul(x,k.name):''}`:'';
- $('shbody').innerHTML=(kacheln&&!zeig.length?`<p class="soft" style="margin:18px 0">${fertig.length?'Alles eingekauft.':'Hier steht noch nichts. Schreib oben hinein, was du brauchst.'}</p>`:'')+[...l.kats,{id:'',name:'Sonstiges'}].map(k=>block(k,zeig.filter(p=>p.kat===k.id))).join('')
+ $('shbody').innerHTML=(kacheln&&!zeig.length?`<p class="soft" style="margin:18px 0">${fertig.length?'Alles eingekauft.':'Hier steht noch nichts. Schreib oben hinein, was du brauchst, oder tippe unten auf ein Thema.'}</p>`:'')+[...l.kats,{id:'',name:'Sonstiges'}].map(k=>block(k,zeig.filter(p=>p.kat===k.id))).join('')
+  +(kacheln&&l.kats.length?`<h3 class="thh">Was fehlt noch? Thema antippen</h3><div class="thg">${l.kats.map(k=>{const n=zeig.filter(p=>p.kat===k.id&&!p.ok).length;return`<button data-a="${esc(k.id)}" aria-label="Artikel zu ${esc(k.name)} hinzufügen"><i aria-hidden="true">${thema(k.name)}</i><span lang="de">${esc(k.name)}</span>${n?`<b>${n}</b>`:''}</button>`}).join('')}</div>`:'')
   +(basis.length?`<details id="bas"${basicOpen?' open':''}><summary>Habt ihr meist da (${basis.length})</summary>${ul(basis,'')}</details>`:'');
  const{es,ex}=D,dish=(p,t,x)=>`<li><span>${t}</span>${recs.some(r=>r.id===p.rid)?`<button class="ro" data-r="${esc(p.rid)}" data-p="${p.pers||''}">${esc(p.titel)}${p.pers?`, ${p.pers} Port.`:''}</button>`:`<span>${esc(p.titel)}</span>`}${x?`<button class="xb" data-x="${esc(p.id)}" aria-label="${esc(p.titel)} von der Liste nehmen">✕</button>`:''}</li>`;
  $('essen').hidden=l.id!==st.id;$('essh').textContent=`Zutaten aus dem Essensplan (${es.length+ex.length} ${es.length+ex.length===1?'Gericht':'Gerichte'})`;$('shw').value=shw;
@@ -1166,7 +1171,7 @@ $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
  finally{$('busy').hidden=true;$('stop').hidden=false}};
 
 // ===== Neue Fassung selbst laden =====
-const VER='202612231927';let vt=0;
+const VER='202612231930';let vt=0;
 const neuDa=async hand=>{hand=hand===true;if(!hand&&(Date.now()-vt<6e4||!/^https/.test(location.protocol)&&!window.verTest))return;vt=Date.now();
  try{const v=((await(await fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'})).text()).match(/const VER='(\d+)'/)||[])[1];
   if(!v||v<=VER){if(hand)toast('Du hast die neueste Version.');return}
