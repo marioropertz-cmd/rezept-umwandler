@@ -296,7 +296,7 @@ body.out #tabs{display:none}
 #v-rezepte .page,#v-plan .page,#v-einkauf .page,#v-login .page{padding-top:50px}
 @media(min-width:1112px){#ver{left:calc((100vw - 1080px)/2 + 16px)}}
 </style>
-<button id="ver" title="Nach neuer Version suchen">Version 13 <span style="opacity:.75;font-weight:400">23.12., 20:19</span></button>
+<button id="ver" title="Nach neuer Version suchen">Version 14 <span style="opacity:.75;font-weight:400">23.12., 20:27</span></button>
 <nav id="tabs" aria-label="Menü">
   <a href="#neu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h13l-3.500-3.500M20 15H7l3.500 3.500"/></svg>Umwandeln</a>
   <a href="#rezepte"><svg class="ic" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg>Rezepte</a>
@@ -333,6 +333,7 @@ body.out #tabs{display:none}
 #farb{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}#farb button{width:44px;min-height:44px;padding:0;border-radius:14px;color:#fff;font-size:20px}
 .ank{display:flex!important;align-items:center;gap:12px;min-height:48px;color:var(--ink)!important;font-size:16px!important}.ank input{width:24px;height:24px;accent-color:var(--acc);flex:none}
 .lnk{background:none!important;color:var(--acc);padding:8px 0}
+.shl:not(.kac) .hak span{display:flex;flex:1;justify-content:space-between;align-items:baseline;gap:12px}.shl:not(.kac) .hak small{margin:0;font-size:16px;text-align:right;flex:none;max-width:48%}
 </style>
 <dialog id="artd" aria-labelledby="arth"><h2 id="arth">Artikel hinzufügen</h2><form id="artf">
   <label for="anam">Artikel<input type="text" id="anam" placeholder="z. B. Äpfel" maxlength="80" autocomplete="off" enterkeyhint="done"></label>
@@ -874,6 +875,30 @@ const keyOf=n=>{let k=clean(n).toLowerCase().replace(/^(bio-?|tk-?)\s*/,'');k=k.
 const grp=k=>BASIC.test(k)||/^salz und pfeffer/.test(k)?'Hast du meist da':(GRP.find(([,r])=>r.test(k))||['Sonstiges'])[0];
 const fmtN=n=>(Math.round(n*100)/100).toLocaleString('de-DE');
 const show1=(u,n)=>u==='g'&&n>=1000?fmtN(n/1000)+' kg':u==='ml'&&n>=1000?fmtN(n/1000)+' l':fmtN(n)+(u?' '+u:'');
+// ----- Zutat -> schlichter Einkaufsartikel: nur Name und Menge -----
+const SYNO=[[/^(bio-?)?zitronen?(saft|schalen?|abrieb|spalten)?$/,'Zitronen'],[/^(bio-?)?limetten?(saft|schalen?|spalten)?$/,'Limetten'],[/^(schlag)?sahne$|^sahne \d+ ?%$/,'Sahne'],[/^(natur)?joghurt$/,'Joghurt'],[/soja(sauce|soße)$/,'Sojasoße'],[/^(kirsch|cherry|cherry |cocktail|cocktail |mini)-?tomaten?$/,'Kirschtomaten'],[/^(karotten?|möhren?)$/,'Möhren'],[/^basilikum(blätter)?$/,'Basilikum'],[/^koriander(blätter)?$/,'Koriander'],[/^brokkoli(röschen)?$/,'Brokkoli'],[/^paprikaschoten?$|^paprikas?$/,'Paprika'],[/^eier$|^ei$|^eigelbe?$|^eiweiße?$/,'Eier'],
+ [/^(weizen)?mehl( type 405)?$/,'Mehl'],[/^paprikapulver|^paprika (edel|rosen)|^rauchpaprika|^geräuchertes paprikap/,'Paprikapulver'],[/^(schwarzer |weißer )?pfeffer$/,'Pfeffer'],[/^muskat(nuss)?$/,'Muskat'],[/^(gemahlener )?kreuzkümmel$/,'Kreuzkümmel'],[/^gemüsebrühe(pulver)?$|^brühe(pulver)?$|^brühpaste$|^gewürzpaste$/,'Gemüsebrühe'],[/^(griechischer|griech\.) joghurt/,'Griechischer Joghurt'],[/^gyros-?gewürz$/,'Gyrosgewürz'],[/^lotus-?(biscoff-?)?kekse?$|^biscoff-?kekse?$|^karamellkekse?$/,'Biscoff-Kekse'],[/^lotus-?(biscoff-?)?(creme|aufstrich).*$|^biscoff-?(creme|aufstrich)$|^karamellkeks-creme$/,'Biscoff-Creme'],[/^salatgurken?$|^gurken?$/,'Gurken'],[/^zucker$|^weißer zucker$/,'Zucker'],[/^brauner (rohr)?zucker$/,'Brauner Zucker'],[/^(neutrales |pflanzen|raps|sonnenblumen)?öl$/,'Öl'],[/^chia-?samen$/,'Chiasamen'],[/^mayo(nnaise)?$/,'Mayonnaise'],[/^protein-?wraps$/,'Protein-Wraps'],[/^(neutrales|vanille-protein(pulver)?|proteinpulver vanille)$/,'Proteinpulver'],[/^fettarme$/,'Fettarme Milch'],[/sesam$|^(weißer|heller|schwarzer)$/,'Sesam'],[/^(leichter |light )?(reibe|streu)käse|geriebener käse$/,'Reibekäse'],[/^oreo(-kekse)?$/,'Oreo-Kekse'],[/^frühlingszwiebeln?$|^lauchzwiebeln?$/,'Frühlingszwiebeln'],[/^schokodrops$|^schokoladentropfen$|schokotropfen$|schokodrops$/,'Schokotropfen'],[/^gemüsezwiebeln?$|^zwiebeln?$/,'Zwiebeln'],[/^rote zwiebeln?$/,'Rote Zwiebeln'],[/^reibekäse|^streukäse|^geriebener käse/,'Reibekäse'],[/^tomaten?$/,'Tomaten'],[/^äpfel$|^apfel$/,'Äpfel']];
+const ENDG=['geschnetzeltes','schnitzel','fond','brühe','gyros','saft','teig','kerne','milch','hackfleisch'];
+const VAG=/^(el|tl|eßl|essl|esslöffel|teelöffel|prisen?|handvoll|zweige?|blatt|blätter|messlöffel|spritzer|schuss|msp|messerspitze|kellen?|ecke|cm|streifen|tropfen)\b/i;
+const EINH={kugel:'Kugel',kugeln:'Kugel',block:'Block',beutel:'Beutel',flasche:'Flasche',flaschen:'Flasche',tüte:'Tüte',tüten:'Tüte',knollen:'Knolle',messlöffel:'',streifen:''};
+const MEHR={Dose:'Dosen',Packung:'Packungen',Kugel:'Kugeln',Zehe:'Zehen',Scheibe:'Scheiben',Rolle:'Rollen',Stange:'Stangen',Knolle:'Knollen',Flasche:'Flaschen',Tüte:'Tüten',Glas:'Gläser',Tasse:'Tassen'};
+const zahl=t=>{t=String(t||'').replace(/(\d)\s*([½¼¾⅓⅔])/g,(_,a,b)=>String(+a+FR[b]).replace('.',',')).replace(/\b(geh\.|gehäufte?r?|gestr\.|gute|guter|kleines?|kleiner?|große[srn]?|mittelgroße[srn]?|dünne|dicke)\s+/gi,' ').replace(/\s+/g,' ').trim();
+ const a=amt(t);if(!a)return null;const w=(a.rest||'').trim();if(['EL','TL','Prise','Handvoll','Zweig','Blatt','Tasse'].includes(a.u)||(!a.u&&VAG.test(w)))return null;if(!a.u&&w){const e=EINH[w.toLowerCase().split(/[\s.]/)[0]];if(e)return{n:a.n,u:e}}return{n:a.n,u:a.u==='Päckchen'?'Packung':a.u}};
+const nameRein=n=>{let t=String(n||'').replace(/\([^)]*\)/g,' ').replace(/^[\s.,:;•\-–·]+/,'').replace(/\s*&\s*/g,' und ');if(/getrocknete tomaten/i.test(t))return'Getrocknete Tomaten';if(/(geschälte|gehackte|stückige|gestückelte) tomaten/i.test(t))return t.match(/(geschälte|gehackte|stückige|gestückelte) tomaten/i)[0].replace(/^./,c=>c.toUpperCase());if(/^eiscreme/i.test(t))return'Eis';
+ t=t.split(/,(?!\d)|;| – | \+ /)[0].trim();const o=t.split(/\s+oder\s+/i);if(o[1]&&/-$/.test(o[0].trim())){const l=o[1].toLowerCase(),e=ENDG.find(x=>l.endsWith(x)||l.includes(x));t=e?o[0].trim().replace(/-$/,'')+e:o[1]}else if(o[1]&&/^(neutrales|fettarme)$/i.test(o[0].trim()))t=o[0].trim();else t=o[0];
+ t=t.replace(/\s+(für|zum|zur|aus|ohne|mit|von|in|nach|plus|pro|je|wie|bei|als|statt|ca\.?|etwa|à)\s.*$/i,'').replace(/\s+type\s+\d+$/i,m=>/dinkel|roggen/i.test(t)?m:'').trim();
+ for(let i=0;i<4;i++)t=t.replace(/^(etwas|evtl\.?|optional:?|ein(e|en|er)?|sehr|frische[rsnm]?|frisch|kleine[rsn]?|große[rsn]?|mittelgroße[rsn]?|kl\.|gr\.|reife[rsn]?|weiche[rsn]?|kalte[rsn]?|warme[rsn]?|lauwarme[rsn]?|heiße[rsn]?|flüssige[rsn]?|geschmolzene[rsn]?|getrocknete[rsn]?|gehackte[rsn]?|geriebene[rsn]?|ungekochte[rsn]?|gekochte[rsn]?|gegarte[rsn]?|vorgegarte[rsn]?|rohe[rsn]?|glatte[rsn]?|altbackene[rsn]?|zerbröselte[rsn]?|gehäufte[rsn]?|dünne[rsn]?|aufgetaute[rsn]?|bunte[rsn]?|gemischte(?=\s+kräuter|\s+frische)|geröstete[rsn]?(?=\s+kürbis))\s+(?=\S)/i,'').trim();
+ if(/-$/.test(t)){const e=ENDG.find(x=>String(n).toLowerCase().includes(x));if(e)t=t.replace(/-$/,'')+e}return t.replace(/^\d+[\d.,\/–-]*\s*(g|ml|el|tl|pck\.?)?\s+(?=[A-ZÄÖÜ])/i,'').replace(/^(prise|spritzer|schuss|tropfen)\s+/i,'').replace(/[\s.:·]+$/,'')};
+const WEGL=/^(wasser|nudelwasser|kochwasser|gurkenwasser|essiggurkenwasser|essigwasser|eiswürfel|gewürze?|beilage|styroporkegel|zahnstocher|link|süße|kerne|rosenscharf|edelsüß)$|(angießen|anbraten|würfeln|abschmecken|bestreuen|dazu geben|zugeben)$|^wer\b|kcal|kohlenhydrat|eiweiß pro|\bprotein pro|\d\s*g\s*(protein|eiweiß|kh|ew)\b|^\d+[–-]?\d*\s*(g|min|std)\b|^(min|std)\b|[?!]|\.\s+\S|https?:|speicher|genuss|rezept\b/i;
+const rein=(menge,name)=>{menge=String(menge||'').trim();name=String(name||'').trim();if(!name)return[];
+ if(!menge){const m=name.match(new RegExp('^(?:ca\\.?\\s*)?'+NUM+'(?:\\s*[-–]\\s*'+NUM+')?\\s*(kg|g|ml|l|el|tl|dosen?|packung(?:en)?|pck\\.?|päckchen|becher|bund|zehen?|prisen?|scheiben?|rollen?|glas|stangen?)?\\s+(?=\\S)','i'));if(m){menge=m[0].trim();name=name.slice(m[0].length)}}
+ const vage=!/^\d|^[½¼¾⅓⅔]|^ca/.test(menge)||/handvoll|^1? ?prise|^je/i.test(menge)||!zahl(menge);let teile=[name];
+ if(vage&&/,|\bund\b|&/.test(name)){const x=name.replace(/\([^)]*\)/g,' ').split(/,|\s+und\s+|\s*&\s*/).map(y=>y.trim().replace(/^z\. ?b\.\s*/i,'')).filter(Boolean),gut=x.filter((y,i)=>!i||(y.split(/\s+/).length<4&&/^[A-ZÄÖÜ]/.test(y.replace(/^(rosenscharf|schwarzer|weißer|gemahlener?|etwas)\s+/,''))&&!/^(in|fein|grob|gehackt|gewürfelt|halbiert|geviertelt|nach|abgetropft|aufgetaut|entkernt|geschält|gerieben|je|plus|gemahlen|getrocknet|frisch)\b/i.test(y)));if(gut.length>1)teile=gut}
+ const a=vage?null:zahl(menge);return teile.map(t=>{let nm=nameRein(t),z=a,k=nm.toLowerCase();if(!nm||nm.length>42||WEGL.test(k))return null;
+  if(/^knoblauch(zehen?|knollen?)?$/.test(k)){z=z&&{n:z.n,u:/knolle/.test(k)?'Knolle':z.u==='g'?'g':z.u||'Zehe'};nm='Knoblauch'}
+  else{if(/saft$|schale$|abrieb$|spalten$/.test(k)&&/^(bio-?)?(zitron|limett)/.test(k))z=null;if(/^(griech)/.test(k)===false||1){const s=SYNO.find(([r])=>r.test(k));if(s)nm=s[1]}}
+  nm=nm.replace(/^./,c=>c.toUpperCase());return{name:nm,k:keyOf(nm),z}}).filter(x=>x&&x.k)};
+const mengeText=sum=>Object.entries(sum).map(([u,n])=>{if(u==='g'||u==='ml'){n=n>=100?Math.round(n/5)*5:Math.ceil(n);return show1(u,n)}n=Math.ceil(n-.01);return`${n}${u?' '+(n>1&&MEHR[u]||u):''}`}).map((t,i,l)=>l.length>1&&/^\d+$/.test(t)?t+' Stück':t).join(' + ');
 // Gemeinsam gespeichert: eigene Einträge, Haken und einzelne Rezepte (art "einkauf")
 let kauf=[],shw='0';const SID=crypto.randomUUID().slice(0,8),mein={};let kn=0;const stamp=k=>{mein[k.id]=++kn;return{...k,sid:SID,n:kn}};
 const kput=k=>{k=stamp(k);kauf=[...kauf.filter(x=>x.id!==k.id),k];shopDraw();return queue(()=>up([{id:k.id,art:'einkauf',data:{...k}}]))};
@@ -884,13 +909,8 @@ const shopRange=()=>{const n=add(new Date(),0),t=iso(n),seq=(a,k)=>Array.from({l
  if(shw==='7'||shw==='14')d=seq(n,+shw);else if(shw==='p'){const t=einst().tage||[];d=t.length?seq(day(t[0]),Math.max(1,Math.min(62,Math.round((day(t[1])-day(t[0]))/864e5)+1))):[]}else d=seq(add(monday(n),shw==='w1'?7:0),7);const f=d.filter(x=>x>=t);return f.length?f:d};
 const shopData=()=>{const ds=new Set(shopRange()),es=plan.filter(p=>ds.has(p.tag)).sort((a,b)=>a.tag.localeCompare(b.tag)||MEAL.indexOf(a.mahl)-MEAL.indexOf(b.mahl)),ex=kauf.filter(k=>k.typ==='rezept'&&recs.some(r=>r.id===k.rid)),items={};
  for(const p of[...es,...ex]){const r=recs.find(x=>x.id===p.rid);if(!r)continue;const fp=p.pers&&baseP(r)?p.pers/baseP(r):1;
-  for(const z of r.zutaten||[]){let menge=String(z.menge||'').trim(),name=String(z.name||'').trim();if(!name)continue;
-   if(!menge){const a0=amt(name);if(a0&&a0.rest&&a0.u!==''){menge=show1(a0.u,a0.n);name=a0.rest}else if(a0&&a0.rest){menge=fmtN(a0.n);name=a0.rest}}
-   if(/^\s*alternativ/i.test(name)||(!menge&&name.trim().split(/\s+/).length>=3&&grp(clean(name).toLowerCase())==='Sonstiges'))continue;
-   const k=keyOf(name);if(!k)continue;const a=amt(menge);
-   if(!menge&&/^\s*etwas\s/i.test(name))menge='etwas';const it=items[k]??={k,g:clean(name).toLowerCase(),name:clean(name)||name,sum:{},txt:[],von:new Set(),src:new Set()};it.von.add(r.titel);it.src.add(src(p));
-   if(a)it.sum[a.u]=(it.sum[a.u]||0)+a.n*fp;else if(menge)it.txt.push(menge)}}
- const groups={};for(const it of Object.values(items)){const e=Object.entries(it.sum),m=e.map(([u,n])=>u||e.length<2?show1(u,n):fmtN(n)+' Stück');const t=[...new Set(it.txt)];it.menge=[...m,...t].join(' + ');
+  for(const z of r.zutaten||[])for(const e of rein(z.menge,z.name)){const it=items[e.k]??={k:e.k,g:e.name.toLowerCase(),name:e.name,sum:{},von:new Set(),src:new Set()};if(e.name.length>it.name.length)it.name=e.name;it.von.add(r.titel);it.src.add(src(p));if(e.z)it.sum[e.z.u]=(it.sum[e.z.u]||0)+e.z.n*fp}}
+ const groups={};for(const it of Object.values(items)){it.menge=mengeText(it.sum);
   // Haken gilt nur, solange kein weiteres Gericht dazukommt, das die Zutat auch braucht
   const h=kauf.find(x=>x.id===hakId(it.k));it.ok=!!h&&[...it.src].every(x=>h.src?.includes(x));(groups[grp(it.g)]??=[]).push(it)}
  const order=[...SHOW,'Sonstiges','Hast du meist da'];
@@ -957,7 +977,7 @@ const spaeter=()=>{clearTimeout(dz);dz=setTimeout(()=>{dz=null;shopDraw()},380)}
 const merke=(name,fn)=>{schritte.push([name,fn]);if(schritte.length>60)schritte.shift()};
 const STIFT='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19z"/></svg>';
 const kuerz=l=>l.id==='l-weihnachten'?'🎄':esc((l.name.match(/[\p{L}\d]/gu)||['?']).slice(0,2).join('').toUpperCase());
-const eintrag=(p,kn)=>`<li class="${p.ok?'fertig':''}"><button class="hak" data-h="${esc(p.ref)}" aria-pressed="${p.ok}"><i class="kr"></i>${kacheln?`<i class="em" aria-hidden="true">${emo(p.name,kn)}</i>`:''}<span lang="de">${esc(p.name)}${p.menge||(!kacheln&&p.von)?`<small>${esc([p.menge,!kacheln&&p.von?'für '+p.von:''].filter(Boolean).join(' · '))}</small>`:''}</span></button><button class="xb" data-b="${esc(p.ref)}" aria-label="${esc(p.name)} ändern">${STIFT}</button></li>`;
+const eintrag=(p,kn)=>`<li class="${p.ok?'fertig':''}"><button class="hak" data-h="${esc(p.ref)}" aria-pressed="${p.ok}"><i class="kr"></i>${kacheln?`<i class="em" aria-hidden="true">${emo(p.name,kn)}</i>`:''}<span lang="de">${esc(p.name)}${p.menge?`<small>${esc(p.menge)}</small>`:''}</span></button><button class="xb" data-b="${esc(p.ref)}" aria-label="${esc(p.name)} ändern">${STIFT}</button></li>`;
 const ul=(x,kn)=>`<ul class="shl${kacheln?' kac':''}">${x.map(p=>eintrag(p,kn)).join('')}</ul>`;
 let ladRein='';
 const shopDraw=()=>{shw=einst().shw||'0';if(dz)return;const ls=laeden();if(!ls.length)return;const l=aktL(ls),st=stamm(ls),D=shopData(),P=posten(ls,D),offen=id=>P.filter(p=>p.l===id&&!p.ok&&!p.basic).length;
@@ -1013,7 +1033,7 @@ $('wiedl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=k
 let artP=null;
 const artK=(l,w)=>{$('akat').innerHTML=l.kats.map(k=>`<option value="${esc(k.id)}">${esc(k.name)}</option>`).join('')+'<option value="">Sonstiges</option>';$('akat').value=l.kats.some(k=>k.id===w)?w:''};
 const artAuf=(p,kat)=>{artP=p;const ls=laeden(),l=ls.find(x=>x.id===p?.l)||aktL(ls),rz=!!p?.it;$('arth').textContent=p?'Artikel ändern':'Artikel hinzufügen';$('anam').value=p?.name||'';$('anam').disabled=rz;$('amen').value=p?.menge||'';$('amel').hidden=rz;
- $('avon').hidden=!rz;$('avon').textContent=rz?`${p.menge?p.menge+' ':''}für ${p.von}`:'';$('alad').innerHTML=ls.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('alad').value=l.id;artK(l,p?p.kat:kat);$('ankl').hidden=true;$('anki').value='';$('anew').hidden=false;$('artl').hidden=!p||rz;$('artd').showModal();if(!p)$('anam').focus()};
+ $('avon').hidden=!rz||!p.menge;$('avon').textContent=rz?`Menge: ${p.menge}`:'';$('alad').innerHTML=ls.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('alad').value=l.id;artK(l,p?p.kat:kat);$('ankl').hidden=true;$('anki').value='';$('anew').hidden=false;$('artl').hidden=!p||rz;$('artd').showModal();if(!p)$('anam').focus()};
 $('alad').onchange=()=>{const l=laeden().find(x=>x.id===$('alad').value);artK(l,katVon(l,$('anam').value,''))};
 $('anew').onclick=()=>{$('ankl').hidden=false;$('anew').hidden=true;$('anki').focus()};
 $('artx').onclick=()=>$('artd').close();
@@ -1146,7 +1166,7 @@ $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
  finally{$('busy').hidden=true;$('stop').hidden=false}};
 
 // ===== Neue Fassung selbst laden =====
-const VER='202612231919';let vt=0;
+const VER='202612231927';let vt=0;
 const neuDa=async hand=>{hand=hand===true;if(!hand&&(Date.now()-vt<6e4||!/^https/.test(location.protocol)&&!window.verTest))return;vt=Date.now();
  try{const v=((await(await fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'})).text()).match(/const VER='(\d+)'/)||[])[1];
   if(!v||v<=VER){if(hand)toast('Du hast die neueste Version.');return}
