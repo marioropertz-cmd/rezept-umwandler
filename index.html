@@ -197,7 +197,7 @@ dialog label{display:block;font-size:15px;color:var(--soft);margin-bottom:12px}d
     <div class="in"><p id="sample" style="margin:0 0 6px;color:var(--cream)">Beispielrezept</p><h1 id="t"></h1></div></div>
   <div class="in">
   <div class="facts" id="facts"></div>
-  <div class="row" id="acts"><button class="go" id="cookb">Kochen</button><button id="planit" hidden>Einplanen</button><button id="tolist" hidden>Auf die Einkaufsliste</button><button id="shareb">Teilen</button><input class="sr" type="file" id="own-pic" accept="image/jpeg,image/png,image/webp"><label class="btn" for="own-pic" id="opl" hidden>Foto ändern</label><button id="copy">Kopieren</button><a class="btn" id="link" target="_blank" rel="noopener" hidden>Original</a></div>
+  <p id="fcred" class="soft" hidden></p><div class="row" id="acts"><button class="go" id="cookb">Kochen</button><button id="planit" hidden>Einplanen</button><button id="tolist" hidden>Auf die Einkaufsliste</button><button id="shareb">Teilen</button><button id="opl" hidden>Foto ändern</button><button id="copy">Kopieren</button><a class="btn" id="link" target="_blank" rel="noopener" hidden>Original</a></div>
   <div class="orig" id="orig" hidden><p>Original-Rezept, noch nicht für den Thermomix umgewandelt.</p><button class="go" id="conv">In Thermomix umwandeln</button></div>
   <div class="gauge" id="pot"><svg viewBox="0 0 220 220" aria-hidden="true">
       <defs><clipPath id="cp"><path d="M42 62H178L164 186Q162 198 150 198H70Q58 198 56 186Z"/></clipPath></defs>
@@ -272,7 +272,7 @@ body.out #tabs{display:none}
 #v-rezepte .page,#v-plan .page,#v-einkauf .page,#v-login .page{padding-top:50px}
 @media(min-width:1112px){#ver{left:calc((100vw - 1080px)/2 + 16px)}}
 </style>
-<button id="ver" title="Nach neuer Version suchen">Version 10 <span style="opacity:.75;font-weight:400">22.12., 15:33</span></button>
+<button id="ver" title="Nach neuer Version suchen">Version 11 <span style="opacity:.75;font-weight:400">23.12., 06:44</span></button>
 <nav id="tabs" aria-label="Menü">
   <a href="#neu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h13l-3.500-3.500M20 15H7l3.500 3.500"/></svg>Umwandeln</a>
   <a href="#rezepte"><svg class="ic" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg>Rezepte</a>
@@ -314,6 +314,20 @@ body.out #tabs{display:none}
 <dialog id="sod" aria-labelledby="soh"><h2 id="soh">Sortieren nach</h2><div id="sor"></div><div class="row" style="margin-top:12px"><button id="soc">Schließen</button></div></dialog>
 <dialog id="rated" aria-labelledby="rth"><h2 id="rth">Wie war’s?</h2><p id="rtt" class="soft"></p><div class="stars big5" id="rts"></div>
   <div class="row" style="margin-top:18px"><button class="go" id="rtok">Fertig</button><button id="rtno">Nicht gekocht</button></div></dialog>
+<style>
+#fsd{width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+#fsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:14px 0;min-height:120px}
+#fsg button{padding:0;border-radius:16px;overflow:hidden;aspect-ratio:4/3;display:block;width:100%;border:2px solid transparent;background:var(--bg)}
+#fsg button:focus-visible{border-color:var(--red)}#fsg img{width:100%;height:100%;object-fit:cover;display:block}
+#fsg p{grid-column:1/-1;margin:0}#fsf{display:flex;gap:10px}#fsf input{flex:1;min-width:0}#fcred{font-size:13px;margin:10px 0 14px;overflow-wrap:anywhere}
+#fsd[aria-busy=true] #fsg{opacity:.45;pointer-events:none}.kann #cover{cursor:pointer}
+</style>
+<dialog id="fsd" aria-labelledby="fsh"><h2 id="fsh">Foto suchen</h2>
+  <form id="fsf"><input type="search" id="fsq" aria-label="Wonach soll gesucht werden?" enterkeyhint="search"><button class="go">Suchen</button></form>
+  <div id="fsg" aria-live="polite"></div><p id="fsm" role="status" style="margin:0 0 10px;font-weight:600;color:var(--cream)" hidden></p>
+  <p class="soft" style="font-size:15px">Nichts Passendes dabei? Such bei Google, halte dort den Finger auf ein Bild, wähle „Kopieren“ und füge es hier ein.</p>
+  <div class="row"><a class="btn" id="fsgo" target="_blank" rel="noopener">Bei Google suchen</a><button id="fsp">Kopiertes Bild einfügen</button>
+  <input class="sr" type="file" id="own-pic" accept="image/jpeg,image/png,image/webp"><label class="btn" for="own-pic" style="margin:0;color:#fff">Eigenes Foto</label><button id="fsx">Schließen</button></div></dialog>
 <dialog id="notd" aria-labelledby="noth"><h2 id="noth">Mag ich nicht</h2>
   <label for="notw">Diese Zutaten kommen nicht in die Vorschläge, mit Komma getrennt<input type="text" id="notw" placeholder="z. B. Pilze, Oliven, Rosenkohl"></label>
   <p class="soft" style="font-size:15px">Gilt für alle in der Familie. Bei Allergien bitte trotzdem immer selbst die Zutaten prüfen.</p>
@@ -477,7 +491,7 @@ const tokN=t=>{t=t.replace(/\s/g,'').replace(',','.');const fr=t.match(/[½¼¾�
 const scaleS=(x,f)=>f===1?x:String(x).replace(TOK,(m,t,u)=>{const n=tokN(t);return isFinite(n)?nice(n*f,/^(k?g|m?l|cl|gr|gramm|liter)$/i.test(u||''))+(/\s$/.test(m)?' ':''):m});
 const scaleZ=(z,f)=>{if(f===1)return z;if(/^(ei|eier|eigelb|eiweiß)\b/i.test(String(z.name||'').trim())&&/^\d+$/.test(String(z.menge||'').trim()))return{...z,menge:String(Math.max(1,Math.ceil(+z.menge*f)))};if(String(z.menge||'').trim())return{...z,menge:scaleS(z.menge,f)};const m=String(z.name||'').match(/^((?:ca\.?\s*)?(?:\d+(?:[.,]\d+)?|[½¼¾])(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(?:k?g|m?l|EL|TL|Stück|Dose|Becher|Pck\.?)?\s)(.*)$/i);return m?{...z,name:scaleS(m[1],f)+m[2]}:z};
 let vr=null,vdemo=false,pers=0;
-const show=(r,demo,want)=>{const same=vr===r;vr=r;vdemo=!!demo;const b0=baseP(r);pers=b0?Math.max(1,Math.min(40,+want||b0)):0;const f=b0?pers/b0:1;const keep=same?[...document.querySelectorAll('#ing input')].map(i=>i.checked):[];shown=true;cur=demo?null:r;$('foto').innerHTML=pic(r);$('opl').hidden=!!demo;$('opl').textContent=r.foto?'Foto ändern':'Foto hinzufügen';$('sample').hidden=!demo;$('chg').hidden=!!demo||!!r.original;$('own').hidden=$('planit').hidden=$('fav').hidden=!!demo;$('orig').hidden=!r.original;$('kat').value=kat(r);$('note').value=r.notiz||'';heart();$('cookb').hidden=!r.schritte.length;$('tolist').hidden=!!demo;if(!demo)extra(r);
+const show=(r,demo,want)=>{const same=vr===r;vr=r;vdemo=!!demo;const b0=baseP(r);pers=b0?Math.max(1,Math.min(40,+want||b0)):0;const f=b0?pers/b0:1;const keep=same?[...document.querySelectorAll('#ing input')].map(i=>i.checked):[];shown=true;cur=demo?null:r;cred(demo?null:r);$('foto').innerHTML=pic(r);$('opl').hidden=!!demo;$('opl').textContent=r.foto?'Foto ändern':'Foto hinzufügen';$('sample').hidden=!demo;$('chg').hidden=!!demo||!!r.original;$('own').hidden=$('planit').hidden=$('fav').hidden=!!demo;$('orig').hidden=!r.original;$('kat').value=kat(r);$('note').value=r.notiz||'';heart();$('cookb').hidden=!r.schritte.length;$('tolist').hidden=!!demo;if(!demo)extra(r);
  const g=TM[r.geraet]?r.geraet:'TM6',max=TM[g].max,ml=Math.round((+r.fuellung_ml||0)*f);
  $('t').textContent=r.titel;
  const n1=/^\d+$/.test(r.portionen||'');
@@ -572,8 +586,8 @@ let at=add(new Date(),0),view='w',edit=null;try{view=localStorage.planview==='m'
 // ===== Rezepte speichern =====
 const put=r=>{recs=[r,...recs.filter(x=>x.id!==r.id)];sortR();list()};
 const save=r=>{r.v=(r.v||0)+1;put(r);const row={id:r.id,art:'rezept',data:JSON.parse(JSON.stringify(r))};return queue(()=>up([row]))};
-const setPhoto=async(r,b)=>{const was=r.foto,id=await upload(b),now=recs.find(x=>x.id===r.id);if(!now){dropFoto(id);return}
- now.foto=id;await save(now);dropFoto(was);if(cur?.id===r.id){cur=now;$('foto').innerHTML=pic(now);$('opl').textContent='Foto ändern'}cal()};
+const setPhoto=async(r,b,info)=>{const was=r.foto,id=await upload(b),now=recs.find(x=>x.id===r.id);if(!now){dropFoto(id);return}
+ now.foto=id;if(info)now.fotoinfo=info;else delete now.fotoinfo;await save(now);dropFoto(was);if(cur?.id===r.id){cur=now;cred(now);$('foto').innerHTML=pic(now);$('opl').textContent='Foto ändern'}cal()};
 $('q').oninput=list;
 $('rtab').onclick=e=>{const b=e.target.closest('button');if(!b)return;bm=b.dataset.m;bk='';filt='Alle';$('q').value='';if(!$('dap').hidden){$('da').value=da='';$('dap').hidden=true;$('dab').setAttribute('aria-expanded',false)}list()};
 $('books').onclick=e=>{const b=e.target.closest('button');if(!b)return;by=scrollY;bk=bl[+b.dataset.n];filt='Alle';list();scrollTo(0,0)};
@@ -644,7 +658,33 @@ $('go').onclick=async()=>{
  const a=r.bildausschnitt,f=a&&pics[a.bild-1]?.f;delete r.bildausschnitt;delete r.foto;delete r.status;show(r);reset();go('rezept');save(r);
  try{if(f&&[a.x,a.y,a.b,a.h].every(Number.isFinite)&&a.x>=0&&a.y>=0){a.b=Math.min(a.b,1-a.x);a.h=Math.min(a.h,1-a.y);if(a.b>.2&&a.h>.05)await setPhoto(r,await crop(f,await snap(f,a)))}
   else if(bild?.daten)await setPhoto(r,await crop(blob64(bild.daten,bild.typ)))}catch{}};
-$('own-pic').onchange=async e=>{const f=e.target.files[0],r=cur;e.target.value='';if(!f||!r)return;toast('Foto wird gespeichert …');try{await setPhoto(r,await crop(f));toast('Foto gespeichert')}catch{toast('Das Foto konnte nicht gespeichert werden.')}};
+function cred(r){const i=r?.fotoinfo;$('fcred').hidden=!i;$('fcred').textContent=i?`Foto: ${[i.von,i.lizenz,i.quelle].filter(Boolean).join(', ')}`:'';$('v-rezept').classList.toggle('kann',!!r)}
+let fsr=null,fsn=0,fsl=[];
+const FW=/^(mit|und|aus|dem|der|die|das|den|vom|zum|zur|in|im|auf|ohne|für|wie|beim|one|pot|high|protein|airfryer|thermomix|dutch|oven|schnelle[rs]?|cremige[rsn]?|leichte[rsn]?|einfache[rsn]?|einfach|leckere[rsn]?|saftige[rsn]?|beste[rsn]?|selbstgemachte[rsn]?|zweite|fassung|optigrill|zutaten|sorten|\d+)$/i;
+const fsWords=t=>t.replace(/\(.*?\)/g,' ').split(/[^\p{L}\d]+/u).filter(w=>w.length>2&&!FW.test(w));
+const wiki=async q=>{const j=await(await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=18&prop=imageinfo&iiprop=url|size|extmetadata&iiextmetadatafilter=Artist|LicenseShortName&iiurlwidth=500&gsrsearch='+encodeURIComponent(q+' filetype:bitmap'))).json();
+ return Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index).map(p=>{const i=p.imageinfo?.[0];if(!i?.thumburl||i.width<500)return;const d=new DOMParser().parseFromString(i.extmetadata?.Artist?.value||'','text/html').body.textContent.trim().replace(/\s+/g,' ').slice(0,60);
+  return{k:i.thumburl,g:i.width>1280?i.thumburl.replace(/\/500px-/,'/1280px-'):i.url,n:p.title.replace(/^[^:]+:|\.\w+$/g,''),i:{von:d,lizenz:i.extmetadata?.LicenseShortName?.value||'',quelle:'Wikimedia Commons'}}}).filter(Boolean)};
+const openv=async q=>{const a=await fetch('https://api.openverse.org/v1/images/?page_size=18&license_type=modification&q='+encodeURIComponent(q));if(!a.ok)return[];
+ return((await a.json()).results||[]).filter(x=>x.source!=='wikimedia'&&/^https:/.test(x.thumbnail||'')).map(x=>({k:x.thumbnail,g:x.thumbnail+'?full_size=true&compressed=true',n:x.title||'',i:{von:String(x.creator||'').slice(0,60),lizenz:`CC ${x.license||''} ${x.license_version||''}`.trim().toUpperCase(),quelle:x.source||''}}))};
+const fsSuch=async()=>{fsT();const n=++fsn,t=$('fsq').value.trim();fsl=[];$('fsgo').href='https://www.google.com/search?udm=2&q='+encodeURIComponent(t+' Rezept');if(!t){$('fsg').innerHTML='<p class="soft">Gib ein Gericht ein.</p>';return}
+ $('fsg').innerHTML='<p class="soft">Bilder werden gesucht …</p>';const w=fsWords(t),full=w.join(' ')||t,qs=[full];let bad=0;
+ if(w.length>1)qs.push(...[...w].sort((a,b)=>b.length-a.length).slice(0,3));
+ const add=l=>{for(const x of l)if(fsl.length<36&&!fsl.some(y=>y.k===x.k))fsl.push(x)};
+ const f=async(fn,q)=>{try{return await fn(q)}catch{bad++;return[]}};
+ const[a,b]=await Promise.all([f(wiki,full),f(openv,full)]);if(n!==fsn)return;add(a);add(b);
+ for(const q of qs.slice(1)){if(fsl.length>=12)break;const l=await f(wiki,q);if(n!==fsn)return;add(l.slice(0,10))}
+ $('fsg').innerHTML=fsl.length?fsl.map((x,i)=>`<button data-i="${i}" aria-label="${esc(x.n||'Bild '+(i+1))} übernehmen"><img src="${esc(x.k)}" alt="" loading="lazy"></button>`).join(''):`<p class="soft">${bad>1?'Keine Verbindung zur Bildersuche. Versuch es gleich noch einmal.':'Nichts gefunden. Versuch ein einfacheres Wort, zum Beispiel „Nudelauflauf“.'}</p>`};
+const fsAuf=()=>{if(!cur||$('opl').hidden)return;fsr=cur;$('fsh').textContent=cur.foto?'Besseres Foto suchen':'Foto suchen';$('fsq').value=fsWords(cur.titel).slice(0,4).join(' ')||cur.titel;$('fsd').showModal();$('fsh').tabIndex=-1;$('fsh').focus();fsSuch()};
+const fsT=m=>{$('fsm').hidden=!m;$('fsm').textContent=m||'';if(m)$('fsm').scrollIntoView({block:'nearest'})};
+const fsNimm=async(hol,info)=>{const r=fsr;if(!r||$('fsd').getAttribute('aria-busy')==='true')return;$('fsd').setAttribute('aria-busy','true');fsT('Foto wird gespeichert …');
+ try{await setPhoto(recs.find(x=>x.id===r.id)||r,await crop(await hol()),info);fsT();$('fsd').close();toast('Foto gespeichert')}catch(e){console.warn(e);fsT(e?.message==='leer'?'Es ist kein Bild kopiert. Halte bei Google den Finger auf das Bild und wähle „Kopieren“.':'Das Foto konnte nicht gespeichert werden. Nimm ein anderes.')}finally{$('fsd').removeAttribute('aria-busy')}};
+$('opl').onclick=fsAuf;$('cover').addEventListener('click',e=>{if(!e.target.closest('button,a'))fsAuf()});
+$('fsf').onsubmit=e=>{e.preventDefault();$('fsq').blur();fsSuch()};$('fsx').onclick=()=>$('fsd').close();$('fsd').addEventListener('close',()=>{fsn++});
+$('fsg').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.closest('button').remove()},true);
+$('fsg').onclick=e=>{const x=fsl[+e.target.closest('button')?.dataset.i];if(x)fsNimm(async()=>{for(const u of[x.g,x.k])try{const a=await fetch(u);if(a.ok)return await a.blob()}catch{}throw Error('bild')},x.i)};
+$('fsp').onclick=()=>{let z;try{z=navigator.clipboard.read()}catch(e){z=Promise.reject(e)}fsNimm(async()=>{for(const c of await z.catch(()=>{throw Error('leer')})){const t=c.types.find(t=>/^image\//.test(t));if(t)return c.getType(t)}throw Error('leer')})};
+$('own-pic').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)fsNimm(async()=>f)};
 $('demo').onclick=()=>{show(DEMO,true);go('rezept')};
 $('chgb').onclick=async()=>{const w=$('chgt').value.trim(),old=cur;if(!w||!old)return;
  const {id,ts,fav,notiz,foto,v,von,sterne,gekocht,buch,buecher,naehr,...o}=old,res=await run(`${RULES(old.geraet)}\n\nPasse dieses fertige Thermomix-Rezept an. Änderungswunsch: ${w}\nZutaten dürfen dafür geändert werden. Prüfe Mengen, Zeiten und Füllung neu.\n\n${JSON.stringify(o)}`,{},'Rezept wird angepasst …');
@@ -904,7 +944,7 @@ $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
  finally{$('busy').hidden=true;$('stop').hidden=false}};
 
 // ===== Neue Fassung selbst laden =====
-const VER='202612221433';let vt=0;
+const VER='202612230544';let vt=0;
 const neuDa=async hand=>{hand=hand===true;if(!hand&&(Date.now()-vt<6e4||!/^https/.test(location.protocol)&&!window.verTest))return;vt=Date.now();
  try{const v=((await(await fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'})).text()).match(/const VER='(\d+)'/)||[])[1];
   if(!v||v<=VER){if(hand)toast('Du hast die neueste Version.');return}
