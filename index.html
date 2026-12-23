@@ -296,7 +296,7 @@ body.out #tabs{display:none}
 #v-rezepte .page,#v-plan .page,#v-einkauf .page,#v-login .page{padding-top:50px}
 @media(min-width:1112px){#ver{left:calc((100vw - 1080px)/2 + 16px)}}
 </style>
-<button id="ver" title="Nach neuer Version suchen">Version 15 <span style="opacity:.75;font-weight:400">23.12., 20:30</span></button>
+<button id="ver" title="Nach neuer Version suchen">Version 16 <span style="opacity:.75;font-weight:400">23.12., 20:42</span></button>
 <nav id="tabs" aria-label="Menü">
   <a href="#neu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h13l-3.500-3.500M20 15H7l3.500 3.500"/></svg>Umwandeln</a>
   <a href="#rezepte"><svg class="ic" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg>Rezepte</a>
@@ -335,6 +335,9 @@ body.out #tabs{display:none}
 .ank{display:flex!important;align-items:center;gap:12px;min-height:48px;color:var(--ink)!important;font-size:16px!important}.ank input{width:24px;height:24px;accent-color:var(--acc);flex:none}
 .lnk{background:none!important;color:var(--acc);padding:8px 0}
 .shl:not(.kac) .hak span{display:flex;flex:1;justify-content:space-between;align-items:baseline;gap:12px}.shl:not(.kac) .hak small{margin:0;font-size:16px;text-align:right;flex:none;max-width:48%}
+.day .ew{margin:4px 0 10px}.day .ew .e{margin:0}.eb{display:flex;gap:8px;padding:6px 0 0}.eb button{flex:1;min-height:44px;padding:8px 10px;font-size:15px;font-weight:600;background:#fff;color:var(--acc);box-shadow:0 0 0 1px var(--line);border-radius:12px}
+.day.past{opacity:1}.day.past header,.day.past .e{opacity:.65}
+@media(min-width:900px){.eb{flex-direction:column}}
 </style>
 <dialog id="artd" aria-labelledby="arth"><h2 id="arth">Artikel hinzufügen</h2><form id="artf">
   <label for="anam">Artikel<input type="text" id="anam" placeholder="z. B. Äpfel" maxlength="80" autocomplete="off" enterkeyhint="done"></label>
@@ -819,7 +822,7 @@ const on=t=>plan.filter(p=>p.tag===t).sort((a,b)=>MEAL.indexOf(a.mahl)-MEAL.inde
 const rOf=p=>p.rid&&recs.find(r=>r.id===p.rid);
 const dayBox=d=>{const t=iso(d),past=t<today(),lang=fmt(d,{weekday:'long',day:'numeric',month:'long'});
  return `<div class="day${t===today()?' now':''}${past?' past':''}"><header><span>${fmt(d,{weekday:'short',day:'numeric',month:'numeric'})}</span><span class="hb">${past?'':`<button class="mx" data-re="${t}" aria-label="Neuer Vorschlag für ${lang}" title="Neuer Vorschlag">${ic('mix')}</button>`}<button data-add="${t}" aria-label="Essen am ${lang} einplanen" title="Selbst eintragen">+</button></span></header>${on(t).map(p=>{const r=rOf(p);
-  return `<div class="e${p.vorschlag?' vs':''}"><button class="eo" data-e="${esc(p.id)}"><i>${r?pic(r):art('Sonstiges')}</i><span><small>${esc(p.mahl)}${p.vorschlag?' · <b>Vorschlag</b>':''}</small>${esc(p.titel)}</span></button>${p.vorschlag?`<button class="ok" data-ok="${esc(p.id)}" aria-label="${esc(p.titel)} übernehmen" title="Übernehmen">✓</button>`:''}</div>`}).join('')}</div>`};
+  return `<div class="ew"><div class="e${p.vorschlag?' vs':''}"><button class="eo" data-e="${esc(p.id)}"><i>${r?pic(r):art('Sonstiges')}</i><span><small>${esc(p.mahl)}${p.vorschlag?' · <b>Vorschlag</b>':''}</small>${esc(p.titel)}</span></button>${p.vorschlag?`<button class="ok" data-ok="${esc(p.id)}" aria-label="${esc(p.titel)} übernehmen" title="Übernehmen">✓</button>`:''}</div><div class="eb"><button data-del="${esc(p.id)}" aria-label="${esc(p.titel)} entfernen">Entfernen</button><button data-mv="${esc(p.id)}" aria-label="${esc(p.titel)} auf ${past?'heute':'den nächsten Tag'} verschieben">${past?'Auf heute':'Nächster Tag'} ›</button></div></div>`}).join('')}</div>`};
 const cal=()=>{if(kauf)shopDraw();const w=view==='w',m=monday(at);$('vw').className=w?'on':'';$('vm').className=w?'':'on';$('vw').setAttribute('aria-pressed',w);$('vm').setAttribute('aria-pressed',!w);$('mon').hidden=w;
  $('span').textContent=w?`${fmt(m,{day:'numeric',month:'long'})} bis ${fmt(add(m,6),{day:'numeric',month:'long',year:'numeric'})}`:fmt(at,{month:'long',year:'numeric'});
  $('sug').innerHTML=ic('mix')+(w?'Woche vorschlagen':'Monat vorschlagen');const ds=new Set(days());$('take').hidden=!plan.some(p=>p.vorschlag&&ds.has(p.tag));
@@ -827,6 +830,8 @@ const cal=()=>{if(kauf)shopDraw();const w=view==='w',m=monday(at);$('vw').classN
  const st=monday(new Date(at.getFullYear(),at.getMonth(),1,12)),last=new Date(at.getFullYear(),at.getMonth()+1,0,12),n=Math.ceil((Math.round((last-st)/864e5)+1)/7)*7;
  $('mon').innerHTML=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<b>${x}</b>`).join('')+Array.from({length:n},(_,i)=>{const d=add(st,i),t=iso(d),e=on(t);return `<button data-t="${t}" class="${d.getMonth()!==at.getMonth()?'out ':''}${t===today()?'now ':''}${t===iso(at)?'sel':''}" aria-label="${fmt(d,{day:'numeric',month:'long'})}, ${e.length} geplant">${d.getDate()}${e.length?`<i${e.some(p=>p.vorschlag)?' class="v"':''}>${e.length}</i>`:''}${e.slice(0,2).map(p=>`<span>${esc(p.titel)}</span>`).join('')}</button>`}).join('');
  $('wk').style.display='block';$('wk').innerHTML=dayBox(at)};
+const verschieb=p=>{const alt={...p},t=p.tag<today()?today():iso(add(day(p.tag),1)),da=on(t).find(x=>x.mahl===p.mahl&&x.id!==p.id);psave({...p,tag:t,vorschlag:false});
+ toast(`Auf ${fmt(day(t),{weekday:'long',day:'numeric',month:'long'})} verschoben${da?`. Dort steht auch: ${da.titel}`:''}`,()=>psave(alt))};
 const setV=v=>{view=v;try{localStorage.planview=v}catch{}cal()};
 $('vw').onclick=()=>setV('w');$('vm').onclick=()=>setV('m');
 const move=n=>{at=view==='w'?add(at,7*n):new Date(at.getFullYear(),at.getMonth()+n,1,12);cal()};
@@ -840,6 +845,7 @@ const ask=(p,isNew)=>{edit=isNew?null:p;$('dt').textContent=isNew?'Essen einplan
  $('px').hidden=isNew;$('po').hidden=isNew||!$('pr').value;free();$('dlg').showModal()};
 $('pr').onchange=free;
 $('wk').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.del||b.dataset.mv){const p=plan.find(x=>x.id===(b.dataset.del||b.dataset.mv));if(p)b.dataset.del?pdel(p):verschieb(p);return}
  if(b.dataset.re)reroll(b.dataset.re);
  else if(b.dataset.ok){const p=plan.find(x=>x.id===b.dataset.ok);if(p)psave({...p,vorschlag:false})}
  else if(b.dataset.add)ask({tag:b.dataset.add,rid:''},true);
@@ -908,9 +914,11 @@ const hakId=k=>'h-'+k.replace(/[^a-z0-9äöüß]+/g,'-');
 const src=p=>`${p.id}:${p.rid}:${p.pers||''}`;
 const shopRange=()=>{const n=add(new Date(),0),t=iso(n),seq=(a,k)=>Array.from({length:k},(_,i)=>iso(add(a,i)));let d;if(shw==='0')return[];
  if(shw==='7'||shw==='14')d=seq(n,+shw);else if(shw==='p'){const t=einst().tage||[];d=t.length?seq(day(t[0]),Math.max(1,Math.min(62,Math.round((day(t[1])-day(t[0]))/864e5)+1))):[]}else d=seq(add(monday(n),shw==='w1'?7:0),7);const f=d.filter(x=>x>=t);return f.length?f:d};
-const shopData=()=>{const ds=new Set(shopRange()),es=plan.filter(p=>ds.has(p.tag)).sort((a,b)=>a.tag.localeCompare(b.tag)||MEAL.indexOf(a.mahl)-MEAL.indexOf(b.mahl)),ex=kauf.filter(k=>k.typ==='rezept'&&recs.some(r=>r.id===k.rid)),items={};
+const shopData=()=>{const ds=new Set(shopRange()),hat=(p,k)=>!!kauf.find(x=>x.id===hakId(k))?.src?.includes(src(p)),
+ offen=p=>{if(ds.has(p.tag)||p.tag>=today()||p.vorschlag||shw==='0'||shw==='w1')return false;const x=recs.find(q=>q.id===p.rid);return!!x&&!(x.gekocht||[]).some(g=>g>=p.tag)&&(x.zutaten||[]).some(z=>rein(z.menge,z.name).some(e=>!BASIC.test(e.name.toLowerCase())&&!hat(p,e.k)))},
+ es=plan.filter(p=>ds.has(p.tag)||offen(p)).sort((a,b)=>a.tag.localeCompare(b.tag)||MEAL.indexOf(a.mahl)-MEAL.indexOf(b.mahl)),ex=kauf.filter(k=>k.typ==='rezept'&&recs.some(r=>r.id===k.rid)),items={};
  for(const p of[...es,...ex]){const r=recs.find(x=>x.id===p.rid);if(!r)continue;const fp=p.pers&&baseP(r)?p.pers/baseP(r):1;
-  for(const z of r.zutaten||[])for(const e of rein(z.menge,z.name)){const it=items[e.k]??={k:e.k,g:e.name.toLowerCase(),name:e.name,sum:{},von:new Set(),src:new Set()};if(e.name.length>it.name.length)it.name=e.name;it.von.add(r.titel);it.src.add(src(p));if(e.z)it.sum[e.z.u]=(it.sum[e.z.u]||0)+e.z.n*fp}}
+  for(const z of r.zutaten||[])for(const e of rein(z.menge,z.name)){if(p.tag&&!ds.has(p.tag)&&hat(p,e.k))continue;const it=items[e.k]??={k:e.k,g:e.name.toLowerCase(),name:e.name,sum:{},von:new Set(),src:new Set()};if(e.name.length>it.name.length)it.name=e.name;it.von.add(r.titel);it.src.add(src(p));if(e.z)it.sum[e.z.u]=(it.sum[e.z.u]||0)+e.z.n*fp}}
  const groups={};for(const it of Object.values(items)){it.menge=mengeText(it.sum);
   // Haken gilt nur, solange kein weiteres Gericht dazukommt, das die Zutat auch braucht
   const h=kauf.find(x=>x.id===hakId(it.k));it.ok=!!h&&[...it.src].every(x=>h.src?.includes(x));(groups[grp(it.g)]??=[]).push(it)}
@@ -1003,10 +1011,10 @@ const shopDraw=()=>{shw=einst().shw||'0';if(dz)return;const ls=laeden();if(!ls.l
  $('shbody').innerHTML=(kacheln&&!zeig.length?`<p class="soft" style="margin:18px 0">${fertig.length?'Alles eingekauft.':'Hier steht noch nichts. Schreib oben hinein, was du brauchst, oder tippe unten auf ein Thema.'}</p>`:'')+[...l.kats,{id:'',name:'Sonstiges'}].map(k=>block(k,zeig.filter(p=>p.kat===k.id))).join('')
   +(kacheln&&l.kats.length?`<h3 class="thh">Was fehlt noch? Thema antippen</h3><div class="thg">${l.kats.map(k=>{const n=zeig.filter(p=>p.kat===k.id&&!p.ok).length;return`<button data-a="${esc(k.id)}" aria-label="Artikel zu ${esc(k.name)} hinzufügen"><i aria-hidden="true">${thema(k.name)}</i><span lang="de">${esc(k.name)}</span>${n?`<b>${n}</b>`:''}</button>`}).join('')}</div>`:'')
   +(basis.length?`<details id="bas"${basicOpen?' open':''}><summary>Habt ihr meist da (${basis.length})</summary>${ul(basis,'')}</details>`:'');
- const{es,ex}=D,dish=(p,t,x)=>`<li><span>${t}</span>${recs.some(r=>r.id===p.rid)?`<button class="ro" data-r="${esc(p.rid)}" data-p="${p.pers||''}">${esc(p.titel)}${p.pers?`, ${p.pers} Port.`:''}</button>`:`<span>${esc(p.titel)}</span>`}${x?`<button class="xb" data-x="${esc(p.id)}" aria-label="${esc(p.titel)} von der Liste nehmen">✕</button>`:''}</li>`;
+ const{es,ex}=D,dish=(p,t,x)=>`<li><span>${t}</span>${recs.some(r=>r.id===p.rid)?`<button class="ro" data-r="${esc(p.rid)}" data-p="${p.pers||''}">${esc(p.titel)}${p.pers?`, ${p.pers} Port.`:''}</button>`:`<span>${esc(p.titel)}</span>`}${x?`<button class="xb" data-x="${esc(p.id)}" aria-label="${esc(p.titel)} entfernen">✕</button>`:''}</li>`;
  $('essen').hidden=l.id!==st.id;$('essh').textContent=`Zutaten aus dem Essensplan (${es.length+ex.length} ${es.length+ex.length===1?'Gericht':'Gerichte'})`;$('shw').value=shw;
  $('shr').textContent=shw==='0'?'Nur eigene Artikel und Rezepte, die ihr selbst auf die Liste setzt.':es.length?`Zeitraum ${shopTitle()}`:`Für ${shopTitle()} ist noch nichts eingeplant.`;
- $('dishes').innerHTML=es.map(p=>dish(p,esc(fmt(day(p.tag),{weekday:'short',day:'numeric',month:'numeric'})))).join('')+ex.map(p=>dish(p,'Extra',true)).join('')};
+ $('dishes').innerHTML=es.map(p=>dish(p,esc(fmt(day(p.tag),{weekday:'short',day:'numeric',month:'numeric'})),true)).join('')+ex.map(p=>dish(p,'Extra',true)).join('')};
 const shopText=()=>{const ls=laeden(),l=aktL(ls),P=posten(ls).filter(p=>p.l===l.id&&!p.ok&&!p.basic);return[`Einkaufsliste ${l.name}`,...[...l.kats,{id:'',name:'Sonstiges'}].flatMap(k=>{const x=P.filter(p=>p.kat===k.id);return x.length?['',k.name,...x.map(p=>`- ${p.menge?p.menge+' ':''}${p.name}`)]:[]})].join('\n')};
 const jetzt=()=>{clearTimeout(dz);dz=null;shopDraw()};
 const still=(k,del)=>{if(!del)k=stamp(k);kauf=kauf.filter(x=>x.id!==k.id);if(!del)kauf.push(k);queue(()=>del?rm(k.id):up([{id:k.id,art:'einkauf',data:{...k}}]))};
@@ -1073,7 +1081,7 @@ $('setst').onchange=()=>kput({...einst(),stamm:$('setst').value});$('setx').oncl
 // Essensplan und Rezepte
 $('shw').onchange=()=>setShw($('shw').value);
 $('shopb').onclick=()=>{const v=view==='w'&&iso(monday(at))===iso(monday(new Date()))?'w0':view==='w'&&iso(monday(at))===iso(add(monday(new Date()),7))?'w1':'p';setShw(v);reiter='liste';waehl(stamm(laeden()).id);go('einkauf')};
-$('dishes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){const k=kauf.find(x=>x.id===b.dataset.x);if(k){still(k,true);merke(k.titel,()=>still(k));jetzt()}return}const r=recs.find(x=>x.id===b.dataset.r);if(r){show(r,false,+b.dataset.p||0);go('rezept')}};
+$('dishes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){const g=plan.find(x=>x.id===b.dataset.x);if(g){pdel(g);jetzt();return}const k=kauf.find(x=>x.id===b.dataset.x);if(k){still(k,true);merke(k.titel,()=>still(k));jetzt()}return}const r=recs.find(x=>x.id===b.dataset.r);if(r){show(r,false,+b.dataset.p||0);go('rezept')}};
 $('shcp').onclick=async()=>{$('setd').close();try{await navigator.clipboard.writeText(shopText());toast('Einkaufsliste kopiert')}catch{toast('Kopieren hat nicht geklappt')}};
 $('shsh').onclick=()=>{$('setd').close();shareText('Einkaufsliste',shopText(),'Einkaufsliste kopiert, jetzt z. B. in WhatsApp einfügen')};
 $('tolist').onclick=()=>{const r=cur;if(!r)return;const k={id:'r-'+r.id,typ:'rezept',rid:r.id,titel:r.titel,ts:Date.now()};if(pers&&pers!==baseP(r))k.pers=pers;kput(k);toast(`Zutaten stehen bei ${stamm(laeden()).name}`,()=>kdel([k.id]))};
@@ -1171,7 +1179,7 @@ $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
  finally{$('busy').hidden=true;$('stop').hidden=false}};
 
 // ===== Neue Fassung selbst laden =====
-const VER='202612231930';let vt=0;
+const VER='202612231942';let vt=0;
 const neuDa=async hand=>{hand=hand===true;if(!hand&&(Date.now()-vt<6e4||!/^https/.test(location.protocol)&&!window.verTest))return;vt=Date.now();
  try{const v=((await(await fetch(location.pathname+'?frisch='+Date.now(),{cache:'no-store'})).text()).match(/const VER='(\d+)'/)||[])[1];
   if(!v||v<=VER){if(hand)toast('Du hast die neueste Version.');return}
